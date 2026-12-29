@@ -1,0 +1,1590 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VSTEP CBT Format • Đề Chọn HSG Đội Tuyển Tiếng Anh 2026–2027 (Mã đề 139)</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --vstep-navy: #0F3A7D;
+      --vstep-blue: #1A56B0;
+      --vstep-sky: #EBF3FF;
+      --vstep-border: #CBD5E1;
+      --bg-app: #F1F5F9;
+      --text-main: #0F172A;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-main);
+    }
+    .vstep-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .split-container {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+    }
+    .pane-left {
+      width: 48%;
+      min-width: 280px;
+      overflow-y: auto;
+      background: #FFFFFF;
+      border-right: 1px solid var(--vstep-border);
+    }
+    .resizer {
+      width: 8px;
+      cursor: col-resize;
+      background: #E2E8F0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.15s ease;
+    }
+    .resizer:hover, .resizer.dragging {
+      background: #93C5FD;
+    }
+    .resizer::after {
+      content: '';
+      width: 2px;
+      height: 36px;
+      border-radius: 2px;
+      background: #64748B;
+    }
+    .pane-right {
+      flex: 1;
+      min-width: 300px;
+      overflow-y: auto;
+      background: #F8FAFC;
+    }
+    @media (max-width: 900px) {
+      .vstep-shell { height: auto; min-height: 100vh; overflow: visible; }
+      .split-container { flex-direction: column; overflow: visible; }
+      .pane-left { width: 100% !important; border-right: none; border-bottom: 2px solid var(--vstep-border); max-height: 46vh; }
+      .resizer { display: none; }
+      .pane-right { overflow: visible; }
+    }
+    .opt-card {
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      transition: all 0.15s ease;
+    }
+    .opt-card:hover:not(:disabled) {
+      border-color: #3B82F6;
+      background: #EFF6FF;
+    }
+    .opt-card.selected {
+      border-color: #1A56B0;
+      background: #DBEAFE;
+      box-shadow: 0 0 0 2px rgba(26, 86, 176, 0.18);
+    }
+    .opt-card.correct {
+      border-color: #16A34A !important;
+      background: #DCFCE7 !important;
+      color: #14532D !important;
+    }
+    .opt-card.wrong {
+      border-color: #DC2626 !important;
+      background: #FEE2E2 !important;
+      color: #7F1D1D !important;
+    }
+    .blank-pill {
+      display: inline-block;
+      padding: 0 8px;
+      margin: 0 2px;
+      border-radius: 6px;
+      border: 1.5px dashed #1A56B0;
+      background: #EFF6FF;
+      color: #1E40AF;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .blank-pill:hover { background: #DBEAFE; }
+    .blank-pill.filled { border-style: solid; background: #DBEAFE; }
+    .blank-pill.ok { border-color: #16A34A; background: #DCFCE7; color: #14532D; border-style: solid; }
+    .blank-pill.bad { border-color: #DC2626; background: #FEE2E2; color: #7F1D1D; border-style: solid; }
+    .ev-mark {
+      border-radius: 4px;
+      padding: 1px 3px;
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .ev-mark.active-ev {
+      background: #FEF08A;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.45);
+      font-weight: 700;
+      color: #0F172A;
+    }
+    .q-dot {
+      min-width: 28px;
+      height: 26px;
+      padding: 0 4px;
+      flex-shrink: 0;
+      font-size: 11px;
+      font-weight: 700;
+      border-radius: 6px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #334155;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.12s ease;
+    }
+    .q-dot:hover { border-color: #1A56B0; color: #1A56B0; }
+    .q-dot.answered { background: #1A56B0; border-color: #1A56B0; color: #FFFFFF; }
+    .q-dot.correct { background: #16A34A; border-color: #16A34A; color: #FFFFFF; }
+    .q-dot.wrong { background: #DC2626; border-color: #DC2626; color: #FFFFFF; }
+    .q-dot.flagged::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #F59E0B;
+      border: 1.5px solid #FFFFFF;
+    }
+    .font-scale-sm { font-size: 13.5px; }
+    .font-scale-md { font-size: 15px; }
+    .font-scale-lg { font-size: 17px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    code {
+      background: #F1F5F9;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      color: #0F3A7D;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+<div class="vstep-shell">
+  <!-- TOP VSTEP CBT HEADER -->
+  <header class="bg-[#0F3A7D] text-white px-3 sm:px-5 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2 shrink-0 z-30">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-9 h-9 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center font-black text-sm tracking-tight shrink-0">
+        139
+      </div>
+      <div class="min-w-0">
+        <div class="font-extrabold text-xs sm:text-sm tracking-wide truncate">
+          TRƯỜNG TRUNG HỌC THỰC HÀNH – ĐHSP TP.HCM • MÃ ĐỀ 139
+        </div>
+        <div class="text-[11px] text-blue-100 truncate">
+          Đề Chọn Học Sinh Đội Tuyển Tiếng Anh 2026–2027 (120 phút • 130 câu) • Giao diện VSTEP chia đôi màn hình
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 shrink-0">
+      <!-- Mode Toggle -->
+      <div class="flex bg-white/10 p-0.5 rounded-lg border border-white/20 text-xs font-bold">
+        <button id="modeExamBtn" class="px-2.5 py-1 rounded-md transition">Thi VSTEP</button>
+        <button id="modePracticeBtn" class="px-2.5 py-1 rounded-md transition">Luyện & Giải thích ngay</button>
+      </div>
+
+      <!-- Quick Reveal All Keys & Explanations Toggle -->
+      <button id="showAllKeyBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-extrabold shadow-xs transition flex items-center gap-1" title="Bật/tắt chế độ xem toàn bộ 130 đáp án và giải thích chi tiết">
+        <span id="showAllKeyIcon">👁</span>
+        <span id="showAllKeyText">Full Đáp án</span>
+      </button>
+
+      <!-- Timer Pill -->
+      <div id="timerBox" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white text-[#0F3A7D] font-extrabold text-xs sm:text-sm shadow-xs">
+        <span>⏱</span>
+        <span id="timerText">120:00</span>
+        <button id="timerToggleBtn" class="ml-1 text-[11px] px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700" title="Tạm dừng / Tiếp tục">⏸</button>
+      </div>
+
+      <!-- Font Size -->
+      <div class="hidden md:flex items-center bg-white/10 rounded-lg border border-white/20 text-xs font-bold">
+        <button id="fontDownBtn" class="px-2 py-1 hover:bg-white/15 rounded-l-lg" title="Giảm cỡ chữ">A-</button>
+        <button id="fontUpBtn" class="px-2 py-1 hover:bg-white/15 rounded-r-lg border-l border-white/20" title="Tăng cỡ chữ">A+</button>
+      </div>
+
+      <!-- Account Login / Progress Profile Button -->
+      <button id="accountBtn" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1.5" title="Đăng nhập / Quản lý tài khoản lưu tiến độ">
+        <span>👤</span>
+        <span id="accountLabel" class="max-w-[90px] truncate">Đăng nhập</span>
+      </button>
+
+      <!-- Ting Ting Sound Toggle -->
+      <button id="soundBtn" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold flex items-center gap-1" title="Bật/tắt âm thanh Ting Ting">
+        <span id="soundIcon">🔔</span>
+        <span class="hidden lg:inline" id="soundText">Ting Ting</span>
+      </button>
+
+      <!-- Submit / Reset -->
+      <button id="submitBtn" class="px-3 py-1.5 rounded-lg bg-[#F59E0B] hover:bg-[#D97706] text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm transition">
+        NỘP BÀI
+      </button>
+      <button id="resetBtn" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold" title="Làm lại từ đầu">
+        ↺
+      </button>
+    </div>
+  </header>
+
+  <!-- PART BAR (SUB-HEADER) -->
+  <div class="bg-white border-b border-slate-200 px-2 sm:px-4 py-1.5 flex items-center justify-between gap-2 shrink-0">
+    <div class="flex items-center gap-1 min-w-0 flex-1">
+      <button id="partScrollLeft" type="button" class="shrink-0 w-6 h-7 rounded-md border border-slate-200 bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#0F3A7D] font-extrabold text-sm flex items-center justify-center" title="Cuộn sang trái">‹</button>
+      <div id="partTabs" class="flex items-center gap-1 overflow-x-auto no-scrollbar min-w-0 flex-1 scroll-smooth"></div>
+      <button id="partScrollRight" type="button" class="shrink-0 w-6 h-7 rounded-md border border-slate-200 bg-slate-50 hover:bg-blue-50 text-slate-600 hover:text-[#0F3A7D] font-extrabold text-sm flex items-center justify-center" title="Cuộn sang phải">›</button>
+    </div>
+    <div id="headerStats" class="hidden md:flex items-center gap-2.5 text-xs font-bold text-slate-600 shrink-0 pl-2 border-l border-slate-200"></div>
+  </div>
+
+  <!-- SCORE REPORT BANNER (VISIBLE AFTER SUBMIT) -->
+  <div id="scoreBanner" class="hidden bg-gradient-to-r from-[#EFF6FF] via-[#F0FDF4] to-[#FEFCE8] border-b-2 border-[#BFDBFE] px-4 py-2.5 shrink-0"></div>
+
+  <!-- MAIN VSTEP SPLIT-SCREEN BODY -->
+  <div id="splitContainer" class="split-container font-scale-md">
+    <!-- LEFT PANE: PASSAGE / CONTEXT / REFERENCE -->
+    <section id="paneLeft" class="pane-left p-4 sm:p-6"></section>
+
+    <!-- DRAGGABLE SPLIT DIVIDER -->
+    <div id="resizer" class="resizer" title="Kéo để chỉnh tỉ lệ chia đôi màn hình"></div>
+
+    <!-- RIGHT PANE: QUESTIONS & DETAILED EXPLANATIONS -->
+    <section id="paneRight" class="pane-right p-4 sm:p-6"></section>
+  </div>
+
+  <!-- BOTTOM VSTEP QUESTION PALETTE FOOTER -->
+  <footer class="bg-white border-t-2 border-slate-200 px-3 sm:px-5 py-2 shrink-0 z-20">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="prevPartBtn" class="px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700">← Phần trước</button>
+        <button id="nextPartBtn" class="px-3 py-1.5 rounded-lg bg-[#1A56B0] hover:bg-[#14438A] text-xs font-bold text-white">Phần tiếp →</button>
+        <button id="paletteScopeBtn" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-blue-50 text-[11px] font-bold text-[#0F3A7D]" title="Chuyển giữa danh sách câu của phần hiện tại hoặc toàn bộ 130 câu">
+          Phần này
+        </button>
+      </div>
+
+      <!-- Question Palette -->
+      <div id="questionPalette" class="flex items-center gap-1 overflow-x-auto py-1 flex-1 min-w-0 justify-start"></div>
+
+      <div class="hidden xl:flex items-center gap-2.5 text-[11px] font-semibold text-slate-500 shrink-0">
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#1A56B0] inline-block"></span>Đã làm</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#16A34A] inline-block"></span>Đúng</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-[#DC2626] inline-block"></span>Sai</span>
+        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B] inline-block"></span>Cờ xem lại</span>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- IN-PAGE CONFIRMATION MODAL -->
+<div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+    <h3 id="modalTitle" class="font-extrabold text-lg text-slate-900 mb-1.5"></h3>
+    <p id="modalDesc" class="text-sm text-slate-600 mb-5 leading-relaxed"></p>
+    <div class="flex justify-end gap-2">
+      <button id="modalCancel" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">Hủy</button>
+      <button id="modalOk" class="px-4 py-2 rounded-xl bg-[#1A56B0] hover:bg-[#14438A] text-white text-sm font-bold">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+
+<!-- ACCOUNT / LOGIN MODAL -->
+<div id="accountModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/50 backdrop-blur-xs">
+  <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div>
+        <h3 class="font-extrabold text-lg text-[#0F3A7D]">👤 Tài khoản & Lưu tiến độ</h3>
+        <p class="text-xs text-slate-500">Mỗi học sinh có bộ lưu bài làm, điểm số và đồng hồ riêng.</p>
+      </div>
+      <button id="closeAccountModal" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold">✕</button>
+    </div>
+
+    <div id="currentUserBox" class="p-3 rounded-xl bg-blue-50 border border-blue-200 text-xs flex items-center justify-between gap-2"></div>
+
+    <div class="space-y-2.5">
+      <div class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">Đăng nhập / Tạo tài khoản mới</div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <input id="loginNameInput" type="text" placeholder="Họ tên / Mã HS (VD: 12A1-An)" class="sm:col-span-2 px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#1A56B0]" />
+        <input id="loginPinInput" type="password" maxlength="6" placeholder="PIN (tùy chọn)" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-[#1A56B0]" />
+      </div>
+      <button id="loginSubmitBtn" class="w-full py-2.5 rounded-xl bg-[#0F3A7D] hover:bg-[#1A56B0] text-white font-extrabold text-sm transition">
+        Đăng nhập & Lưu tiến độ
+      </button>
+    </div>
+
+    <div id="savedUsersSection" class="space-y-2 hidden">
+      <div class="text-xs font-extrabold text-slate-700 uppercase tracking-wide">Tài khoản đã lưu trên máy này</div>
+      <div id="savedUsersList" class="space-y-1.5 max-h-32 overflow-y-auto"></div>
+    </div>
+
+    <div class="pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex gap-2">
+        <button id="exportProgressBtn" class="px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-bold">⬇ Xuất file .JSON</button>
+        <button id="importProgressBtn" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-bold">⬆ Nhập .JSON</button>
+      </div>
+      <button id="logoutBtn" class="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold hidden">Đăng xuất</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toastArea" class="fixed top-16 right-4 z-50 pointer-events-none flex flex-col gap-2 items-end"></div>
+
+<script>
+/* =========================================================
+   1. SOUND ENGINE (Web Audio API "Ting Ting" & "Boing")
+   ========================================================= */
+const SoundFX = (() => {
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
+    }
+    if (ctx && ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+  function tone(freq, startOffset, duration, type = 'sine', gainPeak = 0.14) {
+    const c = getCtx();
+    if (!c || !State.soundEnabled) return;
+    const now = c.currentTime + startOffset;
+    const osc = c.createOscillator();
+    const g = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, now);
+    g.gain.setValueAtTime(0.0001, now);
+    g.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+    osc.connect(g);
+    g.connect(c.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
+  }
+  return {
+    correct() {
+      tone(1046.5, 0.00, 0.18, 'sine', 0.16);
+      tone(1318.5, 0.08, 0.22, 'sine', 0.14);
+      tone(1568.0, 0.16, 0.28, 'triangle', 0.11);
+    },
+    wrong() {
+      tone(220, 0.00, 0.15, 'sawtooth', 0.08);
+      tone(185, 0.12, 0.22, 'sawtooth', 0.08);
+    },
+    click() {
+      tone(660, 0.00, 0.05, 'sine', 0.05);
+    },
+    fanfare() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.09, 0.32, 'triangle', 0.14));
+      if (typeof confetti === 'function') {
+        try { confetti({ particleCount: 95, spread: 75, origin: { y: 0.65 } }); } catch (e) {}
+      }
+    }
+  };
+})();
+
+/* =========================================================
+   2. EXAM DATA (MÃ ĐỀ 139 — 130 QUESTIONS FULL)
+   ========================================================= */
+const TOTAL_Q = 130;
+const DEFAULT_TIMER_SEC = 7200; // 120 phút
+const PARTS = [{"id": "p1", "short": "P1A: Vocab", "title": "PART 1A • GRAMMAR AND VOCABULARY (Questions 1–40 • 2.00 pts)"}, {"id": "p2", "short": "P1B: Guided", "title": "PART 1B • GUIDED CLOZE TEST 1 & 2 (Questions 41–60)"}, {"id": "p3", "short": "P1C: Open", "title": "PART 1C • OPEN CLOZE TEST 1 & 2 (Questions 61–80)"}, {"id": "p4", "short": "P2A: Read 1", "title": "PART 2A • READING PASSAGE 1: Libraries (Questions 81–88)"}, {"id": "p5", "short": "P2B: Gapped", "title": "PART 2B • READING PASSAGE 2: Gapped Text (Questions 89–95)"}, {"id": "p6", "short": "P2C: Read 3", "title": "PART 2C • READING PASSAGE 3: Language & Culture (Questions 96–105)"}, {"id": "p7", "short": "P3A: Word Form", "title": "PART 3A • WORD FORMATION (Questions 106–115 • 1.00 pt)"}, {"id": "p8", "short": "P3B: Error", "title": "PART 3B • ERROR CORRECTION (Questions 116–120)"}, {"id": "p9", "short": "P3C: Rewrite", "title": "PART 3C • SENTENCE TRANSFORMATION (Questions 121–130)"}];
+const QUESTIONS = [{"num": 1, "part": "p1", "type": "mcq", "prompt": "The executive requires his assistant to run all sorts of ________ for him, including getting his laundry, picking up his children from school, and walking his dog.", "options": ["A. errands", "B. menial tasks", "C. odd jobs", "D. gigs"], "answer": "A. errands", "explain": "<b>Collocation chuẩn:</b> <code>run errands (for sb)</code> = chạy việc vặt (lấy đồ giặt ủi, đón con, dắt chó đi dạo...).<br>• <i>menial tasks</i> (việc tay chân tầm thường), <i>odd jobs</i> (việc lặt vặt làm thuê), <i>gigs</i> (buổi diễn/việc thời vụ) đều không đi với động từ <code>run</code>."}, {"num": 2, "part": "p1", "type": "mcq", "prompt": "Alfred: “Her latest album feels completely derivative and uninspired.”<br>Bruce: “________ It heavily relies on the out-of-fashion Euro-pop sound.”", "options": ["A. My thoughts exactly.", "B. I beg to differ.", "C. That's a bit of a stretch.", "D. Agree to disagree."], "answer": "A. My thoughts exactly.", "explain": "<b>Giao tiếp (Đồng tình):</b> Vế sau Bruce bổ sung lý do củng cố ý chê của Alfred (<i>phụ thuộc nặng vào nhạc Euro-pop lỗi thời</i>) → chọn <b>My thoughts exactly</b> (= Ý tôi y hệt vậy).<br>• B (Tôi xin phép bất đồng), C (Hơi phóng đại quá rồi), D (Thôi mỗi người giữ ý kiến riêng) đều mang nghĩa phản đối."}, {"num": 3, "part": "p1", "type": "mcq", "prompt": "The law requires that this factory ________ the machines every week.", "options": ["A. have an engineer to inspect", "B. has an engineer to inspect", "C. has an engineer inspect", "D. have an engineer inspect"], "answer": "D. have an engineer inspect", "explain": "<b>Thức giả định + Thể sai khiến:</b><br>1) <code>require that + S + V-bare</code> (thức giả định) → phải dùng <code>have</code> (loại B, C).<br>2) Cấu trúc sai khiến chủ động: <code>have + sb + V-bare</code> (nhờ/thuê ai làm gì) → <code>have an engineer inspect</code> (loại A vì thừa <i>to</i>)."}, {"num": 4, "part": "p1", "type": "mcq", "prompt": "________ a medic present at the scene of the accident, the victim would not have survived.", "options": ["A. Had it been for", "B. Were there not", "C. Were it not for", "D. Had there not been"], "answer": "D. Had there not been", "explain": "<b>Đảo ngữ câu điều kiện loại 3:</b> Mệnh đề chính <code>would not have survived</code> (trái quá khứ) → vế điều kiện đảo ngữ: <code>If there had not been...</code> → <code>Had there not been a medic present...</code>.<br>• A thiếu <i>not</i>; B và C dùng cho điều kiện loại 2."}, {"num": 5, "part": "p1", "type": "mcq", "prompt": "Sales figures released by the company are suspicious as they do not ________ shipment records.", "options": ["A. add up to", "B. square away with", "C. live up to", "D. check out with"], "answer": "D. check out with", "explain": "<b>Cụm động từ (Phrasal Verb):</b> <code>check out with sth</code> = khớp với, ăn khớp khi đối chiếu với dữ liệu nào đó.<br>• Bẫy tinh vi: <code>square with sth</code> mới có nghĩa là 'khớp với', còn <i>square away</i> nghĩa là thu dọn/sắp xếp gọn gàng (sai khi thêm <i>away</i>).<br>• <i>add up to</i> (tổng cộng là), <i>live up to</i> (đáp ứng kỳ vọng)."}, {"num": 6, "part": "p1", "type": "mcq", "prompt": "His manuscript is ruined by a highly ________ style with barely coherent digressions.", "options": ["A. discursive", "B. pretentious", "C. fastidious", "D. meticulous"], "answer": "A. discursive", "explain": "<b>Từ vựng C2:</b> <code>discursive</code> = lan man, tản mạn, nhảy hết chủ đề này sang chủ đề khác — khớp hoàn toàn với cụm <i>barely coherent digressions</i> (những đoạn lạc đề rời rạc).<br>• <i>pretentious</i> (tỏ vẻ ta đây), <i>fastidious</i> (khó tính/kỹ lưỡng), <i>meticulous</i> (tỉ mỉ)."}, {"num": 7, "part": "p1", "type": "mcq", "prompt": "The famous movie star looks surprisingly casual today; his only ________ is a plain necklace.", "options": ["A. decoration", "B. adornment", "C. embellishment", "D. upkeep"], "answer": "B. adornment", "explain": "<b>Phân biệt từ đồng nghĩa:</b> <code>adornment</code> = vật trang sức/đồ tô điểm đeo trên người (như vòng cổ, nhẫn).<br>• <i>decoration</i> (đồ trang trí nhà cửa/phòng ốc), <i>embellishment</i> (chi tiết thêu dệt/tô vẽ thêm), <i>upkeep</i> (chi phí bảo trì)."}, {"num": 8, "part": "p1", "type": "mcq", "prompt": "His explanation was so ________ that even the experts were unconvinced.", "options": ["A. far-fetched", "B. far-flung", "C. far-sighted", "D. far-reaching"], "answer": "A. far-fetched", "explain": "<b>Tính từ ghép với far-:</b> <code>far-fetched</code> = gượng gạo, khó tin, phi lý (đến mức chuyên gia cũng không tin).<br>• <i>far-flung</i> (xa xôi hẻo lánh), <i>far-sighted</i> (nhìn xa trông rộng), <i>far-reaching</i> (có ảnh hưởng sâu rộng)."}, {"num": 9, "part": "p1", "type": "mcq", "prompt": "Children are often described as ________, easily influenced by their parental and guardian figures.", "options": ["A. ephemeral", "B. sporadic", "C. volatile", "D. malleable"], "answer": "D. malleable", "explain": "<b>Từ vựng C2:</b> <code>malleable</code> = dễ uốn nắn, dễ bị tác động/ảnh hưởng (khớp trực tiếp với vế giải thích <i>easily influenced</i>).<br>• <i>ephemeral</i> (phù du/ngắn ngủi), <i>sporadic</i> (rải rác/lẻ tẻ), <i>volatile</i> (dễ biến động/nóng nảy)."}, {"num": 10, "part": "p1", "type": "mcq", "prompt": "Grace was praised for her ________ judgement when she reported the scammer pretending to be a police officer on the phone.", "options": ["A. sound", "B. fair", "C. firm", "D. snap"], "answer": "A. sound", "explain": "<b>Collocation cố định:</b> <code>sound judgement</code> = óc phán đoán sáng suốt, đúng đắn.<br>• <i>snap judgement</i> = phán đoán vội vàng (mang nghĩa tiêu cực); <i>fair/firm</i> không tạo collocation khen ngợi sự sáng suốt như <i>sound</i>."}, {"num": 11, "part": "p1", "type": "mcq", "prompt": "Fans are excited at the prospect of a ________ between two beloved anime franchises.", "options": ["A. layover", "B. crossover", "C. runover", "D. spillover"], "answer": "B. crossover", "explain": "<b>Danh từ ghép (-over):</b> <code>crossover</code> = màn kết hợp/giao thoa giữa hai thương hiệu, tác phẩm hoặc vũ trụ phim/anime.<br>• <i>layover</i> (quá cảnh chuyến bay), <i>runover</i> (tràn ra/kéo dài quá giờ), <i>spillover</i> (hiệu ứng lan tỏa)."}, {"num": 12, "part": "p1", "type": "mcq", "prompt": "________ a short self-paced online course, one can receive a certificate.", "options": ["A. By completing", "B. With the completion", "C. Having completed", "D. On being completed"], "answer": "A. By completing", "explain": "<b>Cụm giới từ chỉ phương thức:</b> <code>By + V-ing</code> = Bằng cách hoàn thành một khóa học trực tuyến tự học ngắn, người ta có thể nhận chứng chỉ.<br>• B thiếu <i>of</i> (<i>With the completion of...</i>); C dùng để nhấn mạnh hành động đã xong trước hành động khác cụ thể; D sai thể bị động (chủ ngữ là <i>one</i> - người học)."}, {"num": 13, "part": "p1", "type": "mcq", "prompt": "Refrain from consuming cheese or cream if you are lactose ________.", "options": ["A. intolerant", "B. indigestible", "C. repellant", "D. averse"], "answer": "A. intolerant", "explain": "<b>Thuật ngữ y khoa / Collocation:</b> <code>lactose intolerant</code> = không dung nạp đường lactose (trong sữa)."}, {"num": 14, "part": "p1", "type": "mcq", "prompt": "For basing their argument on ________ evidence rather than verified documentation, the plaintiff's civil lawsuit was dismissed.", "options": ["A. incidental", "B. hypothetical", "C. anecdotal", "D. accidental"], "answer": "C. anecdotal", "explain": "<b>Collocation học thuật:</b> <code>anecdotal evidence</code> = bằng chứng giai thoại/truyền miệng/cá nhân chưa được kiểm chứng (đối lập hoàn toàn với <i>verified documentation</i>)."}, {"num": 15, "part": "p1", "type": "mcq", "prompt": "If you ________ with the shares that you have, it might be your ticket to early retirement.", "options": ["A. stick to your guns", "B. play your cards right", "C. follow your nose", "D. throw your hat in the ring"], "answer": "B. play your cards right", "explain": "<b>Thành ngữ (Idiom):</b> <code>play your cards right</code> = tính toán khôn ngoan, xử lý tình huống/tài sản khéo léo để đạt kết quả tốt.<br>• <i>stick to your guns</i> (kiên định lập trường), <i>follow your nose</i> (đi thẳng/làm theo trực giác), <i>throw one's hat in the ring</i> (tuyên bố tranh cử/tham gia cuộc đua)."}, {"num": 16, "part": "p1", "type": "mcq", "prompt": "Since the joke never ________ Ricky, we had to explain it to him, which was lame.", "options": ["A. squared up to", "B. cottoned on to", "C. muscled in", "D. pandered to"], "answer": "B. cottoned on to", "explain": "<b>Cụm động từ:</b> <code>cotton on (to sth)</code> = hiểu ra, bắt được ý (lưu ý: trong tiếng Anh chuẩn thường nói <i>Ricky never cottoned on to the joke</i> hoặc <i>the joke never registered with/dawned on Ricky</i>; tuy nhiên xét 4 phương án của đề gốc thì chỉ <b>B</b> mang nét nghĩa 'hiểu ra').<br>• <i>square up to</i> (đối mặt dũng cảm), <i>muscle in</i> (chen chân chiếm lợi), <i>pander to</i> (chiều theo thị hiếu tầm thường)."}, {"num": 17, "part": "p1", "type": "mcq", "prompt": "It took the panel quite some time to ________ this conclusion.", "options": ["A. land on", "B. reach at", "C. jump to", "D. arrive at"], "answer": "D. arrive at", "explain": "<b>Collocation:</b> <code>arrive at a conclusion</code> = <code>reach a conclusion</code> = đi đến kết luận.<br>• B sai vì <i>reach</i> là ngoại động từ không đi với <i>at</i>; C <i>jump to a conclusion</i> (vội vàng kết luận) trái nghĩa với <i>took quite some time</i>."}, {"num": 18, "part": "p1", "type": "mcq", "prompt": "________ is comfortable with relocating the fragile fresco.", "options": ["A. Both the restoration experts and the museum curator", "B. The restoration experts as well as the museum curator", "C. Either the museum curator or the restoration experts", "D. Neither the restoration experts nor the museum curator"], "answer": "D. Neither the restoration experts nor the museum curator", "explain": "<b>Hòa hợp Chủ ngữ – Động từ (S-V Agreement):</b> Động từ chính là <code>is</code> (số ít).<br>• <code>Neither S1 nor S2</code> chia theo chủ ngữ gần nhất (S2 = <i>the museum curator</i> → số ít → <b>is</b>).<br>• A (<i>Both... and</i> → số nhiều); B (<i>S1 as well as S2</i> chia theo S1 = <i>experts</i> → số nhiều); C (<i>Either S1 or S2</i> chia theo S2 = <i>experts</i> → số nhiều)."}, {"num": 19, "part": "p1", "type": "mcq", "prompt": "Harry displays an ________ attitude to religion, often joking about heaven and hell.", "options": ["A. incorrigible", "B. irreverent", "C. irreconcilable", "D. irrelevant"], "answer": "B. irreverent", "explain": "<b>Từ vựng C2:</b> <code>irreverent</code> = bất kính, thiếu tôn trọng những điều thiêng liêng/nghiêm túc (hay đùa cợt về thiên đường và địa ngục).<br>• <i>incorrigible</i> (không thể sửa chữa được), <i>irreconcilable</i> (không thể hòa giải), <i>irrelevant</i> (không liên quan)."}, {"num": 20, "part": "p1", "type": "mcq", "prompt": "With no major releases ________, the media company decided to lay off a portion of its staff.", "options": ["A. in the offing", "B. in the balance", "C. on the back burner", "D. against the grain"], "answer": "A. in the offing", "explain": "<b>Thành ngữ (Idiom):</b> <code>in the offing</code> = sắp xảy ra, sắp ra mắt trong tương lai gần (không có dự án lớn nào sắp ra mắt nên công ty cắt giảm nhân sự).<br>• <i>in the balance</i> (ở thế ngàn cân treo sợi tóc/chưa ngã ngũ), <i>on the back burner</i> (tạm gác lại), <i>against the grain</i> (trái với bản chất/thói quen)."}, {"num": 21, "part": "p1", "type": "mcq", "prompt": "________, the movie was panned by critics as formulaic and lacking in substance.", "options": ["A. Commercially successful though was the film", "B. Successfully commercial though the film was", "C. Commercially successful though the film was", "D. Successfully commercial though was the film"], "answer": "C. Commercially successful though the film was", "explain": "<b>Cấu trúc nhượng bộ (Concession):</b> <code>Adv + Adj + though/as + S + V</code> (KHÔNG đảo động từ <i>was</i> lên trước chủ ngữ <i>the film</i>).<br>• Trạng từ <code>Commercially</code> bổ nghĩa cho tính từ <code>successful</code> (= thành công về mặt thương mại)."}, {"num": 22, "part": "p1", "type": "mcq", "prompt": "Jerry's coach ________ for failing to defend his champion title.", "options": ["A. phased him out", "B. passed him up", "C. wrote him off", "D. ruled him out"], "answer": "C. wrote him off", "explain": "<b>Cụm động từ:</b> <code>write sb off</code> = gạch tên, coi ai đó đã hết thời/không còn khả năng thành công nữa.<br>• <i>phase out</i> (loại bỏ dần sản phẩm/công nghệ), <i>pass sb up</i> (bỏ qua cơ hội/không chọn), <i>rule sb out</i> (loại trừ khỏi khả năng thi đấu thường do chấn thương/điều kiện khách quan)."}, {"num": 23, "part": "p1", "type": "mcq", "prompt": "Not until the files were declassified decades later ________ the true extent of the criminal operation.", "options": ["A. did the public realize", "B. were the public realizing", "C. that the public realized", "D. had the public realized"], "answer": "A. did the public realize", "explain": "<b>Đảo ngữ với Not until:</b> <code>Not until + mệnh đề quá khứ đơn + did + S + V-bare</code>.<br>• Mãi đến khi hồ sơ được giải mật hàng thập kỷ sau, công chúng mới nhận ra quy mô thật sự."}, {"num": 24, "part": "p1", "type": "mcq", "prompt": "________, I would have visited you a month ago.", "options": ["A. Had it been for my fear of flying", "B. Should I not be afraid of flying", "C. Had I not been afraid of flying", "D. Were it not for my fear of flying"], "answer": "D. Were it not for my fear of flying", "explain": "<b>Đảo ngữ Điều kiện hỗn hợp (Mixed Conditional 2 + 3):</b> Nỗi sợ đi máy bay (<i>my fear of flying</i>) là một chứng sợ/trạng thái kéo dài đến hiện tại (loại 2: <code>Were it not for + N</code>), dẫn đến kết quả trái quá khứ một tháng trước (loại 3: <code>would have visited</code>).<br>• Lưu ý: C (<i>Had I not been afraid...</i>) đúng ngữ pháp loại 3 nếu chỉ nói về nỗi sợ nhất thời lúc đó, nhưng trong đề HSG chuẩn, <b>D</b> là đáp án kiểm tra đích danh cấu trúc Điều kiện hỗn hợp (trạng thái hiện tại → kết quả quá khứ)."}, {"num": 25, "part": "p1", "type": "mcq", "prompt": "The journalist refused to disclose her source, even ________ legal action threats.", "options": ["A. by virtue of", "B. in the face of", "C. for the sake of", "D. on account of"], "answer": "B. in the face of", "explain": "<b>Cụm giới từ:</b> <code>in the face of sth</code> = bất chấp, đối mặt với (những lời đe dọa kiện tụng).<br>• <i>by virtue of</i> (nhờ vào), <i>for the sake of</i> (vì lợi ích của), <i>on account of</i> (bởi vì)."}, {"num": 26, "part": "p1", "type": "mcq", "prompt": "In preparation for a large incoming shipment, warehouse workers were instructed to ________.", "options": ["A. bridge the gaps", "B. clear the decks", "C. cut corners", "D. draw lines"], "answer": "B. clear the decks", "explain": "<b>Thành ngữ:</b> <code>clear the decks</code> = dọn dẹp sạch sẽ/chuẩn bị sẵn sàng mọi thứ cho một đợt công việc hoặc sự kiện lớn sắp tới.<br>• <i>bridge the gaps</i> (thu hẹp khoảng cách), <i>cut corners</i> (làm ẩu/cắt xén để tiết kiệm), <i>draw lines</i> (vạch ranh giới)."}, {"num": 27, "part": "p1", "type": "mcq", "prompt": "Sabrina wrote down “baking soda for mom” on her shopping list, lest in her hurry she ________ it.", "options": ["A. forgets", "B. will forget", "C. forgot", "D. forget"], "answer": "D. forget", "explain": "<b>Thức giả định với lest:</b> <code>lest + S + (should) + V-bare</code> (= kẻo mà, vì sợ rằng). Do đó chia động từ nguyên mẫu không <i>to</i>: <b>forget</b>."}, {"num": 28, "part": "p1", "type": "mcq", "prompt": "The boy denied ________ the answer key, but his perfect score makes it hard to believe.", "options": ["A. having been stolen", "B. stealing", "C. to steal", "D. to have stolen"], "answer": "B. stealing", "explain": "<b>Cấu trúc động từ:</b> <code>deny + V-ing / having V3</code> (phủ nhận đã làm gì).<br>• A sai vì là thể bị động (<i>having been stolen</i>); C, D sai vì dùng <i>to V</i>."}, {"num": 29, "part": "p1", "type": "mcq", "prompt": "The documentary was criticised not so much for what it said ________ for what it left unsaid.", "options": ["A. and", "B. but", "C. as", "D. than"], "answer": "C. as", "explain": "<b>Cấu trúc cố định:</b> <code>not so much A as B</code> = không phải vì A mà chủ yếu là vì B."}, {"num": 30, "part": "p1", "type": "mcq", "prompt": "Surrounded at Dien Bien Phu with their supply lifelines severed, the French forces were ________.", "options": ["A. out on a limb", "B. on a hiding to nothing", "C. in the doldrums", "D. digging their own grave"], "answer": "B. on a hiding to nothing", "explain": "<b>Thành ngữ C2:</b> <code>be on a hiding to nothing</code> = ở thế cầm chắc thất bại, không còn cửa thắng (bị bao vây ở Điện Biên Phủ và cắt đứt tiếp tế).<br>• <i>out on a limb</i> (tự đặt mình vào thế cô lập/mạo hiểm), <i>in the doldrums</i> (trì trệ/buồn chán), <i>dig one's own grave</i> (tự đào mồ chôn mình — tự gây họa cho bản thân)."}, {"num": 31, "part": "p1", "type": "mcq", "prompt": "Realizing that his matcha-flavored dog food venture had completely failed, the entrepreneur chose to ________.", "options": ["A. burn his boats", "B. bide his time", "C. cut his losses", "D. raise his stakes"], "answer": "C. cut his losses", "explain": "<b>Thành ngữ kinh doanh:</b> <code>cut one's losses</code> = cắt lỗ, dừng dự án thất bại để tránh thiệt hại thêm.<br>• <i>burn one's boats</i> (không chừa đường lui), <i>bide one's time</i> (án binh bất động chờ thời), <i>raise the stakes</i> (nâng mức cược/rủi ro)."}, {"num": 32, "part": "p1", "type": "mcq", "prompt": "Only after the committee had reviewed the raw data ________ to publish the preliminary results.", "options": ["A. it agreed", "B. did it agree", "C. it had agreed", "D. had it agreed"], "answer": "B. did it agree", "explain": "<b>Đảo ngữ với Only after:</b> <code>Only after + S + had V3 + did + S + V-bare</code>. Hành động xem xét dữ liệu xong trước (QKHT) → sau đó mới đồng ý công bố (QKĐ đảo ngữ: <b>did it agree</b>)."}, {"num": 33, "part": "p1", "type": "mcq", "prompt": "Growing up in a middle class suburban family, Alice is ________ from the hardships of inner-city children.", "options": ["A. restricted", "B. stranded", "C. covered", "D. insulated"], "answer": "D. insulated", "explain": "<b>Từ vựng C1/C2:</b> <code>be insulated from sth</code> = được bảo vệ, tách biệt khỏi những khó khăn/thực tế khắc nghiệt.<br>• <i>restricted</i> (bị hạn chế), <i>stranded</i> (bị mắc kẹt), <i>covered</i> (được bao phủ)."}, {"num": 34, "part": "p1", "type": "mcq", "prompt": "Nourished by rich silt, the Mekong Delta is a(n) ________ agricultural terrain.", "options": ["A. fecund", "B. excessive", "C. abundant", "D. opulent"], "answer": "A. fecund", "explain": "<b>Từ vựng C2:</b> <code>fecund</code> = màu mỡ, phì nhiêu, có sức sản sinh dồi dào (dùng chuẩn cho đất đai, vùng đồng bằng nông nghiệp được phù sa bồi đắp).<br>• <i>excessive</i> (quá mức), <i>abundant</i> (dồi dào — dùng cho tài nguyên/số lượng, không bổ nghĩa cho <i>terrain</i>), <i>opulent</i> (xa hoa lộng lẫy)."}, {"num": 35, "part": "p1", "type": "mcq", "prompt": "Lowering interest rates is often an economic ________ to encourage spending and investment.", "options": ["A. stimulant", "B. stimulus", "C. stimulation", "D. stimuli"], "answer": "B. stimulus", "explain": "<b>Collocation kinh tế học:</b> <code>economic stimulus</code> = gói/biện pháp kích thích kinh tế (sau <code>an</code> cần danh từ số ít → <b>stimulus</b>; <i>stimuli</i> là dạng số nhiều; <i>stimulant</i> là chất kích thích sinh học như caffeine)."}, {"num": 36, "part": "p1", "type": "mcq", "prompt": "Molly: “________ our meeting to tomorrow afternoon?”<br>Holly: “________ Tomorrow afternoon actually works better for me.”", "options": ["A. Would you object to rescheduling / Yes, please!", "B. Do you mind rescheduling / Of course!", "C. Would you mind if I rescheduled / Not at all!", "D. Would you be objected to reschedule / Never mind!"], "answer": "C. Would you mind if I rescheduled / Not at all!", "explain": "<b>Cấu trúc xin phép lịch sự:</b> <code>Would you mind if I + V2/ed?</code> → Để đồng ý, phải trả lời phủ định <b>Not at all!</b> (= Không phiền chút nào!).<br>• A, B trả lời <i>Yes / Of course</i> mang nghĩa 'Có, tôi thấy phiền'; D sai ngữ pháp (<i>object to V-ing</i>, không dùng bị động <i>be objected to</i>)."}, {"num": 37, "part": "p1", "type": "mcq", "prompt": "Passed down through generations, ‘Quan Ho’ singing requires vocal precision that is ________ to the region's identity.", "options": ["A. intrinsic", "B. identical", "C. systemic", "D. ingrained"], "answer": "A. intrinsic", "explain": "<b>Collocation & Giới từ:</b> <code>intrinsic to sth</code> = vốn có, thuộc về bản chất, gắn liền với bản sắc vùng miền.<br>• <i>ingrained</i> đi với giới từ <i>in</i>; <i>identical to</i> (giống hệt); <i>systemic</i> (mang tính hệ thống)."}, {"num": 38, "part": "p1", "type": "mcq", "prompt": "The university is offering grants in astrophysics, ________ have to be women currently pursuing a PhD program.", "options": ["A. the recipients of which", "B. the recipients of those", "C. which the recipients for them", "D. of that the recipients"], "answer": "A. the recipients of which", "explain": "<b>Mệnh đề quan hệ không xác định:</b> Sau dấu phẩy nối 2 mệnh đề cần đại từ quan hệ <code>which</code> thay cho <i>grants</i> → <code>the recipients of which</code> (= người nhận các khoản tài trợ đó).<br>• B dùng <i>those</i> gây lỗi nối câu (comma splice); C, D sai cấu trúc ngữ pháp."}, {"num": 39, "part": "p1", "type": "mcq", "prompt": "Our dean announced extra funding for the faculty, only ________ it withdrawn two weeks later.", "options": ["A. having had", "B. by having", "C. having", "D. to have"], "answer": "D. to have", "explain": "<b>Cấu trúc chỉ kết quả bất ngờ/đáng thất vọng:</b> <code>..., only to V</code> (= để rồi cuối cùng lại bị rút vốn hai tuần sau đó)."}, {"num": 40, "part": "p1", "type": "mcq", "prompt": "I would rather you ________ the citations of your essay carefully before submitting it tomorrow.", "options": ["A. check", "B. checked", "C. would check", "D. had checked"], "answer": "B. checked", "explain": "<b>Cấu trúc Would rather (2 chủ ngữ):</b> <code>S1 + would rather + S2 + V2/ed</code> diễn tả mong muốn ở hiện tại hoặc tương lai (có dấu hiệu <i>tomorrow</i>) → chọn <b>checked</b>."}, {"num": 41, "part": "p2", "type": "mcq", "ev": "ev_41", "prompt": "Guided Cloze 1 — Blank (41): “...their knees quiver, their stomachs (41) ________, and their voices rise?”", "options": ["A. flutter", "B. vibrate", "C. shiver", "D. murmur"], "answer": "A. flutter", "explain": "<b>Collocation sinh lý:</b> <code>stomach flutters</code> = bụng bồn chồn, cồn cào lo lắng (khớp với cụm <i>stomach 'butterflies'</i> ở đoạn sau).<br>• <i>vibrate</i> (rung cơ học), <i>shiver</i> (run vì lạnh/sợ), <i>murmur</i> (thì thầm/tiếng thổi tim)."}, {"num": 42, "part": "p2", "type": "mcq", "ev": "ev_42", "prompt": "Guided Cloze 1 — Blank (42): “...and a state (anxiety (42) ________ by a specific audience or setting).”", "options": ["A. advanced", "B. evoked", "C. sustained", "D. triggered"], "answer": "D. triggered", "explain": "<b>Collocation tâm lý học:</b> <code>trigger anxiety</code> = kích hoạt, châm ngòi cho cơn lo âu (bởi một khán giả hoặc bối cảnh cụ thể).<br>• <i>evoke</i> thường đi với ký ức/cảm xúc nghệ thuật (<i>evoke memories</i>); <i>sustain</i> (duy trì); <i>advance</i> (thúc đẩy)."}, {"num": 43, "part": "p2", "type": "mcq", "ev": "ev_43", "prompt": "Guided Cloze 1 — Blank (43): “...rather than on their (43) ________ makeup.”", "options": ["A. organic", "B. cultural", "C. natural", "D. genetic"], "answer": "D. genetic", "explain": "<b>Collocation cố định:</b> <code>genetic makeup</code> = cấu tạo/tổ hợp di truyền (nối tiếp trực tiếp ý câu trước: <i>biological basis; some individuals inherit a tendency...</i>)."}, {"num": 44, "part": "p2", "type": "mcq", "ev": "ev_44", "prompt": "Guided Cloze 1 — Blank (44): “(44) ________ with conflict, the brain triggers...”", "options": ["A. Caught", "B. Bound", "C. Dealt", "D. Faced"], "answer": "D. Faced", "explain": "<b>Rút gọn mệnh đề bị động:</b> <code>(When it is) Faced with conflict</code> = Khi đối mặt với xung đột/áp lực.<br>• <i>deal with</i> phải ở dạng chủ động <i>Dealing with</i>; <i>Caught in</i> (mắc kẹt trong)."}, {"num": 45, "part": "p2", "type": "mcq", "ev": "ev_45", "prompt": "Guided Cloze 1 — Blank (45): “...the brain triggers a ‘fight-or-flight’ (45) ________...”", "options": ["A. reflection", "B. response", "C. reaction", "D. reply"], "answer": "B. response", "explain": "<b>Thuật ngữ sinh học cố định:</b> <code>fight-or-flight response</code> = phản ứng chiến-hay-chạy (khi gặp mối đe dọa)."}, {"num": 46, "part": "p2", "type": "mcq", "ev": "ev_46", "prompt": "Guided Cloze 1 — Blank (46): “...increasing breathing rates, adrenaline, and blood (46) ________.”", "options": ["A. surge", "B. stream", "C. flow", "D. pulse"], "answer": "C. flow", "explain": "<b>Collocation y sinh:</b> <code>increase blood flow</code> = tăng lưu lượng máu tuần hoàn.<br>• <i>bloodstream</i> là một từ ghép chỉ dòng máu (không nói <i>increase blood stream</i>); <i>pulse</i> không đi sau <i>blood</i>."}, {"num": 47, "part": "p2", "type": "mcq", "ev": "ev_47", "prompt": "Guided Cloze 1 — Blank (47): “(47) ________, speakers may minimize eye contact, use vocalized pauses...”", "options": ["A. Finally", "B. Interestingly", "C. Consequently", "D. Ironically"], "answer": "C. Consequently", "explain": "<b>Từ nối nhân – quả:</b> Các thay đổi sinh lý (tim đập nhanh, run tay, giọng run) ở câu trước dẫn đến hệ quả hành vi (tránh giao tiếp mắt, ậm ừ, nói quá nhanh) → dùng <b>Consequently</b> (= Do đó, kết quả là)."}, {"num": 48, "part": "p2", "type": "mcq", "ev": "ev_48", "prompt": "Guided Cloze 1 — Blank (48): “(48) ________ uncomfortable, the body is simply attempting to assist with the task.”", "options": ["A. Despite", "B. Unless", "C. Though", "D. Since"], "answer": "C. Though", "explain": "<b>Rút gọn mệnh đề nhượng bộ:</b> <code>Though + Adj</code> (= <i>Though it is uncomfortable</i> = Mặc dù gây khó chịu, cơ thể chỉ đang cố hỗ trợ bạn).<br>• <i>Despite</i> chỉ đi với danh từ hoặc V-ing."}, {"num": 49, "part": "p2", "type": "mcq", "ev": "ev_49", "prompt": "Guided Cloze 1 — Blank (49): “Regardless, apprehension seems to follow a predictable (49) ________...”", "options": ["A. trend", "B. pattern", "C. schedule", "D. rhythm"], "answer": "B. pattern", "explain": "<b>Collocation:</b> <code>follow a predictable pattern</code> = tuân theo một quy luật/mô hình có thể dự đoán trước (cao nhất trước khi nói, thấp nhất khi chuẩn bị)."}, {"num": 50, "part": "p2", "type": "mcq", "ev": "ev_50", "prompt": "Guided Cloze 1 — Blank (50): “Understanding this helps speakers manage anxiety when it (50) ________.”", "options": ["A. arouses", "B. rears", "C. arises", "D. raises"], "answer": "C. arises", "explain": "<b>Nội động từ vs Ngoại động từ:</b> <code>arise</code> (nội động từ) = nảy sinh, xuất hiện (<i>when anxiety arises</i>).<br>• <i>arouse</i> (khơi gợi), <i>raise</i> (nâng lên/nuôi), <i>rear</i> (nuôi dưỡng/chồm lên) đều cần tân ngữ theo sau."}, {"num": 51, "part": "p2", "type": "mcq", "ev": "ev_51", "prompt": "Guided Cloze 2 — Blank (51): “For years, it was (51) ________ dismissed as a nostalgic skill...”", "options": ["A. totally", "B. utterly", "C. summarily", "D. superficially"], "answer": "C. summarily", "explain": "<b>Collocation C2 kinh điển:</b> <code>summarily dismissed</code> = bị bác bỏ ngay lập tức, không cần xem xét kỹ lưỡng."}, {"num": 52, "part": "p2", "type": "mcq", "ev": "ev_52", "prompt": "Guided Cloze 2 — Blank (52): “...putting pen to paper can (52) ________ memory in ways typing often cannot.”", "options": ["A. restore", "B. retrieve", "C. reinforce", "D. recollect"], "answer": "C. reinforce", "explain": "<b>Collocation:</b> <code>reinforce memory</code> = củng cố, tăng cường trí nhớ.<br>• <i>restore</i> (khôi phục trí nhớ bị mất), <i>retrieve/recollect</i> (truy xuất/nhớ lại ký ức)."}, {"num": 53, "part": "p2", "type": "mcq", "ev": "ev_53", "prompt": "Guided Cloze 2 — Blank (53): “The point is not to (53) ________ one tool against the other...”", "options": ["A. pit", "B. position", "C. plant", "D. place"], "answer": "A. pit", "explain": "<b>Cấu trúc cố định:</b> <code>pit A against B</code> = đặt A đối đầu với B, biến hai thứ thành đối thủ của nhau."}, {"num": 54, "part": "p2", "type": "mcq", "ev": "ev_54", "prompt": "Guided Cloze 2 — Blank (54): “When pupils take handwritten notes, they are (54) ________ to compress ideas...”", "options": ["A. prompted", "B. permitted", "C. prohibited", "D. forced"], "answer": "D. forced", "explain": "<b>Ngữ cảnh đối lập:</b> Vì tốc độ viết tay chậm hơn tốc độ giảng bài nên học sinh <b>bị buộc phải</b> (<code>forced to</code>) cô đọng ý tưởng, chọn lọc điều quan trọng (đối lập với laptop giúp chép lại từng chữ một).<br>• <i>prompted</i> (được nhắc nhở/khơi gợi nhẹ) không diễn tả được áp lực giới hạn vật lý của viết tay."}, {"num": 55, "part": "p2", "type": "mcq", "ev": "ev_55", "prompt": "Guided Cloze 2 — Blank (55): “That act of selection can (55) ________ understanding.”", "options": ["A. extend", "B. inflate", "C. deepen", "D. enlarge"], "answer": "C. deepen", "explain": "<b>Collocation học thuật:</b> <code>deepen understanding</code> = đào sâu sự hiểu biết."}, {"num": 56, "part": "p2", "type": "mcq", "ev": "ev_56", "prompt": "Guided Cloze 2 — Blank (56): “...transcribe a lesson word (56) ________ word...”", "options": ["A. by", "B. over", "C. for", "D. in"], "answer": "C. for", "explain": "<b>Cụm từ cố định:</b> <code>word for word</code> = nguyên văn từng chữ một (verbatim)."}, {"num": 57, "part": "p2", "type": "mcq", "ev": "ev_57", "prompt": "Guided Cloze 2 — Blank (57): “A child who cannot search responsibly or revise a shared document is at a (57) ________.”", "options": ["A. drawback", "B. deficit", "C. disadvantage", "D. downfall"], "answer": "C. disadvantage", "explain": "<b>Cụm giới từ cố định:</b> <code>be at a disadvantage</code> = ở vào thế bất lợi, thiệt thòi."}, {"num": 58, "part": "p2", "type": "mcq", "ev": "ev_58", "prompt": "Guided Cloze 2 — Blank (58): “...may be throwing away a simple (58) ________ for thought.”", "options": ["A. substitute", "B. shortcut", "C. shelter", "D. scaffold"], "answer": "D. scaffold", "explain": "<b>Thuật ngữ giáo dục học:</b> <code>scaffold (for thought)</code> = giàn giáo / khung nâng đỡ tư duy (giúp học sinh tổ chức và xây dựng kiến thức)."}, {"num": 59, "part": "p2", "type": "mcq", "ev": "ev_59", "prompt": "Guided Cloze 2 — Blank (59): “The best classrooms are not those that (59) ________ to old methods or chase every new device...”", "options": ["A. commit", "B. cling", "C. affix", "D. abide"], "answer": "B. cling", "explain": "<b>Cụm động từ:</b> <code>cling to old methods</code> = khư khư bám víu vào các phương pháp cũ (tạo tương phản mạnh với <i>chase every new device</i>).<br>• <i>abide</i> đi với <i>by</i>; <i>commit to</i> mang sắc thái tích cực (cam kết)."}, {"num": 60, "part": "p2", "type": "mcq", "ev": "ev_60", "prompt": "Guided Cloze 2 — Blank (60): “...a reminder that learning is not always (60) ________ by speed.”", "options": ["A. exceeded", "B. exacerbated", "C. enriched", "D. accelerated"], "answer": "D. accelerated", "explain": "<b>Collocation & Phép nghịch lý:</b> <code>accelerate learning</code> = đẩy nhanh quá trình học tập. Tác giả nhắc nhở rằng tốc độ ghi chép nhanh (<i>speed</i>) không phải lúc nào cũng đẩy nhanh được việc học thực sự.<br>• <i>exacerbate</i> (làm trầm trọng thêm điều xấu), <i>exceed</i> (vượt quá), <i>enrich</i> (làm phong phú — không đi tự nhiên với <i>by speed</i>)."}, {"num": 61, "part": "p3", "type": "fill", "ev": "ev_61", "prompt": "Open Cloze 1 — Blank (61): “Objects rarely speak for (61) ________.”", "answers": ["themselves"], "displayAnswer": "themselves", "explain": "<b>Thành ngữ cố định:</b> <code>speak for themselves</code> = tự nói lên ý nghĩa của chính chúng (chủ ngữ số nhiều <i>Objects</i> → đại từ phản thân <b>themselves</b>)."}, {"num": 62, "part": "p3", "type": "fill", "ev": "ev_62", "prompt": "Open Cloze 1 — Blank (62): “They acquire meaning in relation (62) ________ the labels, rooms and routes...”", "answers": ["to"], "displayAnswer": "to", "explain": "<b>Cụm giới từ cố định:</b> <code>in relation to sth</code> = trong mối tương quan/liên hệ với cái gì."}, {"num": 63, "part": "p3", "type": "fill", "ev": "ev_63", "prompt": "Open Cloze 1 — Blank (63): “A cracked bowl may be presented (63) ________ evidence of hardship...”", "answers": ["as"], "displayAnswer": "as", "explain": "<b>Cấu trúc động từ:</b> <code>be presented as sth</code> = được trình bày/giới thiệu như là bằng chứng của sự gian khổ, khéo léo hay giao thương."}, {"num": 64, "part": "p3", "type": "fill", "ev": "ev_64", "prompt": "Open Cloze 1 — Blank (64): “..., (64) ________ on the questions curators ask.”", "answers": ["depending"], "displayAnswer": "depending", "explain": "<b>Cụm phân từ giới từ:</b> <code>depending on sth</code> = tùy thuộc vào những câu hỏi mà người phụ trách bảo tàng đặt ra."}, {"num": 65, "part": "p3", "type": "fill", "ev": "ev_65", "prompt": "Open Cloze 1 — Blank (65): “This does not make museums unreliable; on the (65) ________, it makes their responsibility clearer.”", "answers": ["contrary"], "displayAnswer": "contrary", "explain": "<b>Cụm từ nối tương phản:</b> <code>on the contrary</code> = trái lại, ngược lại."}, {"num": 66, "part": "p3", "type": "fill", "ev": "ev_66", "prompt": "Open Cloze 1 — Blank (66): “Visitors need to know not only what is on (66) ________ but also what has been left out.”", "answers": ["display", "show", "view", "exhibition"], "displayAnswer": "display (chấp nhận: show / view)", "explain": "<b>Cụm từ bảo tàng:</b> <code>on display</code> (hoặc <code>on show / on view</code>) = đang được trưng bày."}, {"num": 67, "part": "p3", "type": "fill", "ev": "ev_67", "prompt": "Open Cloze 1 — Blank (67): “...invite communities (67) ________ histories were once treated as marginal...”", "answers": ["whose"], "displayAnswer": "whose", "explain": "<b>Đại từ quan hệ sở hữu:</b> Trước danh từ <i>histories</i> cần <code>whose</code> (= những cộng đồng có lịch sử từng bị coi là bên lề)."}, {"num": 68, "part": "p3", "type": "fill", "ev": "ev_68", "prompt": "Open Cloze 1 — Blank (68): “...and over (68) ________ a national institution can ever speak for those it once ignored.”", "answers": ["whether"], "displayAnswer": "whether", "explain": "<b>Mệnh đề danh ngữ sau giới từ:</b> Sau giới từ <i>over</i>, để diễn tả nghi vấn 'liệu... có thể hay không', bắt buộc dùng <code>whether</code> (không dùng <i>if</i> sau giới từ)."}, {"num": 69, "part": "p3", "type": "fill", "ev": "ev_69", "prompt": "Open Cloze 1 — Blank (69): “A museum that refuses to revise its story (69) ________ turning heritage into decoration.”", "answers": ["risks"], "displayAnswer": "risks", "explain": "<b>Cấu trúc động từ + V-ing:</b> <code>risk + V-ing</code> = đối mặt với nguy cơ làm gì (chủ ngữ số ít <i>A museum</i> → chia <b>risks</b>)."}, {"num": 70, "part": "p3", "type": "fill", "ev": "ev_70", "prompt": "Open Cloze 1 — Blank (70): “...as a conversation in which they too have a (70) ________.”", "answers": ["voice", "say", "part", "role", "stake"], "displayAnswer": "voice / say (chấp nhận: part / role / stake)", "explain": "<b>Collocation:</b> <code>have a voice / have a say</code> = có tiếng nói trong một cuộc đối thoại (khớp hoàn hảo với hình ảnh <i>conversation</i>)."}, {"num": 71, "part": "p3", "type": "fill", "ev": "ev_71", "prompt": "Open Cloze 2 — Blank (71): “The latest AI slop to take the internet by (71) ________...”", "answers": ["storm"], "displayAnswer": "storm", "explain": "<b>Thành ngữ:</b> <code>take sth by storm</code> = gây bão, lan truyền chóng mặt và chiếm lĩnh sự chú ý."}, {"num": 72, "part": "p3", "type": "fill", "ev": "ev_72", "prompt": "Open Cloze 2 — Blank (72): “...specifically TikTok-based soap (72) ________ videos channeling fruit and their love lives.”", "answers": ["opera"], "displayAnswer": "opera", "explain": "<b>Danh từ ghép cố định:</b> <code>soap opera</code> = phim truyền hình dài tập giàu kịch tính/tình cảm (khớp với <i>telenovela</i> ở câu sau)."}, {"num": 73, "part": "p3", "type": "fill", "ev": "ev_73", "prompt": "Open Cloze 2 — Blank (73): “While specifics may (73) ________, the majority of these clips are telenovela...”", "answers": ["vary", "differ"], "displayAnswer": "vary (chấp nhận: differ)", "explain": "<b>Cụm diễn đạt quen thuộc:</b> <code>While specifics may vary</code> = Tuy các chi tiết cụ thể có thể khác nhau..."}, {"num": 74, "part": "p3", "type": "fill", "ev": "ev_74", "prompt": "Open Cloze 2 — Blank (74): “...with strangely mature (74) ________ matter.”", "answers": ["subject"], "displayAnswer": "subject", "explain": "<b>Danh từ ghép cố định:</b> <code>subject matter</code> = đề tài, chủ đề nội dung (những chủ đề người lớn kỳ lạ như ngoại tình, chật vật nuôi con)."}, {"num": 75, "part": "p3", "type": "fill", "ev": "ev_75", "prompt": "Open Cloze 2 — Blank (75): “...discover her partner cheating (75) ________ her...”", "answers": ["on"], "displayAnswer": "on", "explain": "<b>Cụm động từ:</b> <code>cheat on sb</code> = phản bội, ngoại tình với ai."}, {"num": 76, "part": "p3", "type": "fill", "ev": "ev_76", "prompt": "Open Cloze 2 — Blank (76): “...feels ridiculous on the (76) ________, there is an insidious underbelly...”", "answers": ["surface"], "displayAnswer": "surface", "explain": "<b>Cụm từ cố định:</b> <code>on the surface</code> = thoạt nhìn bề ngoài (tạo đối lập trực tiếp với <i>insidious underbelly</i> = mặt tối nguy hiểm ẩn sâu bên dưới)."}, {"num": 77, "part": "p3", "type": "fill", "ev": "ev_77", "prompt": "Open Cloze 2 — Blank (77): “...the exploitation of children's media and its subsequent (77) ________ on younger audiences.”", "answers": ["impact", "effect", "influence"], "displayAnswer": "impact (chấp nhận: effect / influence)", "explain": "<b>Collocation:</b> <code>impact / effect / influence on sb</code> = tác động/ảnh hưởng kéo theo lên khán giả nhỏ tuổi."}, {"num": 78, "part": "p3", "type": "fill", "ev": "ev_78", "prompt": "Open Cloze 2 — Blank (78): “...mimic the style (78) ________ marketed at children, such as by Cocomelon...”", "answers": ["typically", "commonly", "usually", "often", "traditionally", "normally", "specifically"], "displayAnswer": "typically / commonly (chấp nhận: usually / often / traditionally)", "explain": "<b>Trạng từ bổ nghĩa cho phân từ quá khứ:</b> <code>the style typically/commonly marketed at children</code> = phong cách thường được tiếp thị hướng tới trẻ em."}, {"num": 79, "part": "p3", "type": "fill", "ev": "ev_79", "prompt": "Open Cloze 2 — Blank (79): “...AI has accelerated the output rate, (79) ________ multiplies exposure frequency...”", "answers": ["which"], "displayAnswer": "which", "explain": "<b>Mệnh đề quan hệ nối tiếp:</b> Dùng <code>, which</code> để thay thế cho cả mệnh đề phía trước (việc AI đẩy nhanh tốc độ sản xuất nội dung)."}, {"num": 80, "part": "p3", "type": "fill", "ev": "ev_80", "prompt": "Open Cloze 2 — Blank (80): “...AI companies, ought to be (80) ________ accountable for this rampant, uncontrolled spread...”", "answers": ["held"], "displayAnswer": "held", "explain": "<b>Cấu trúc cố định:</b> <code>hold sb accountable for sth</code> → bị động: <code>be held accountable for sth</code> = phải chịu trách nhiệm về việc gì."}, {"num": 81, "part": "p4", "type": "mcq", "ev": "ev_81", "prompt": "What was the main reason the writer decided to become a qualified librarian?", "options": ["A. He had no career plans after graduation.", "B. He was dissatisfied with being an assistant.", "C. He was over-qualified as an assistant.", "D. He was not suitable for other career paths."], "answer": "B. He was dissatisfied with being an assistant.", "explain": "<b>Dẫn chứng [P1]:</b> <i>“I quickly discovered that there wasn't much to the library lark, and if I wanted to get on I would have to become a fully qualified librarian.”</i><br>• Tác giả nhanh chóng nhận thấy công việc trợ lý thư viện chẳng có gì nhiều/không có triển vọng thăng tiến nên quyết định học lấy bằng thủ thư chính thức.<br>• Bẫy C: ông bị đánh giá <i>over-qualified</i> cho nghề đọc đồng hồ gas (<i>gas meter reader</i>), không phải nghề trợ lý thư viện."}, {"num": 82, "part": "p4", "type": "mcq", "ev": "ev_82", "prompt": "What does the writer say about his experiences as a librarian in the second paragraph?", "options": ["A. He did not respect his bosses' opinions.", "B. He mostly encountered eccentric people.", "C. He was not very successful with his cause.", "D. He was surprised by the diversity of visitors."], "answer": "C. He was not very successful with his cause.", "explain": "<b>Dẫn chứng [P2]:</b> <i>“Armed with my diploma and a burning social conscience, I set out to change the world of public libraries. Nearly 40 years on I have made the smallest of dents in its battleship armour.”</i><br>• Phép ẩn dụ <i>made the smallest of dents in its battleship armour</i> (= chỉ tạo được vết lõm cực nhỏ trên lớp giáp thiết giáp hạm) cho thấy ông không thành công lắm với lý tưởng cải cách của mình."}, {"num": 83, "part": "p4", "type": "mcq", "ev": "ev_83", "prompt": "What is the tone of the writer in the third paragraph?", "options": ["A. ironic", "B. nostalgic", "C. amused", "D. excited"], "answer": "C. amused", "explain": "<b>Dẫn chứng [P3]:</b> Tác giả kể lại tình huống cảnh sát bảo ông tự đi kiểm tra xem có bom không, và đặc biệt là chuyện <i>“Some of the funniest things... discovery of a piece of streaky bacon stuck between the pages of a detective novel”</i> với giọng điệu hài hước, thích thú (<b>amused</b>)."}, {"num": 84, "part": "p4", "type": "mcq", "ev": "ev_84", "prompt": "What criticism does the writer have of some librarians in the fourth paragraph?", "options": ["A. They are not friendly enough to visitors.", "B. They fail to maintain the excellence of book collections.", "C. They adopt a passive attitude to work.", "D. They are negligent of the community."], "answer": "D. They are negligent of the community.", "explain": "<b>Dẫn chứng [P4]:</b> <i>“they should be less book-focused and more people-focused; that they should look outward to the community rather than inward to the library... libraries should be community-led and based on the needs of the public they serve.”</i><br>• Ông phê bình nhiều thủ thư chỉ chú trọng sách vở và nhìn vào bên trong thư viện mà bỏ quên cộng đồng (<b>negligent of the community</b>)."}, {"num": 85, "part": "p4", "type": "mcq", "ev": "ev_85", "prompt": "What is the writer's attitude to the fact that his job has changed very little?", "options": ["A. indifferent", "B. relieved", "C. surprised", "D. disappointed"], "answer": "D. disappointed", "explain": "<b>Dẫn chứng [P6]:</b> <i>“The job has, <b>regrettably</b>, not changed much from when I started out.”</i><br>• Trạng từ <code>regrettably</code> (= đáng tiếc thay) thể hiện trực tiếp thái độ thất vọng (<b>disappointed</b>)."}, {"num": 86, "part": "p4", "type": "mcq", "ev": "ev_86", "prompt": "Which can best replace the word ‘chronically’ in the final paragraph?", "options": ["A. incurably", "B. sickeningly", "C. constantly"], "answer": "C. constantly", "explain": "<b>Từ vựng trong ngữ cảnh [P7]:</b> <code>chronically underpaid</code> = bị trả lương thấp triền miên, liên tục kéo dài → đồng nghĩa gần nhất là <b>constantly</b>.<br>• <i>Lưu ý: Đề thi gốc trang 8 chỉ in 3 phương án A, B, C.</i>"}, {"num": 87, "part": "p4", "type": "mcq", "ev": "ev_87", "prompt": "What does the writer suggest about library closures?", "options": ["A. Their impact is not immediately noticeable.", "B. They represent a short-sighted approach.", "C. They can have adverse financial effects.", "D. They threaten the well-being of poor people."], "answer": "B. They represent a short-sighted approach.", "explain": "<b>Dẫn chứng [P7]:</b> <i>“Library closures are low-hanging fruit but the tiny amounts that this saves from the public purse is more than outweighed by the costs of increased crime, and worsening health and education outcomes.”</i><br>• Đóng cửa thư viện là cách cắt giảm dễ làm (<i>low-hanging fruit</i>) chỉ tiết kiệm được khoản tiền nhỏ trước mắt nhưng kéo theo cái giá đắt hơn nhiều về tội phạm, y tế và giáo dục → đó là cách tiếp cận thiển cận (<b>short-sighted approach</b>)."}, {"num": 88, "part": "p4", "type": "mcq", "ev": "ev_88", "prompt": "Where does the following sentence best fit in the final paragraph?<br><i>“It brings a great deal of satisfaction helping others who are significantly less fortunate than ourselves.”</i>", "options": ["A. [I]", "B. [II]", "C. [III]", "D. [IV]"], "answer": "A. [I]", "explain": "<b>Liên kết mạch văn [P7]:</b> Câu trước vị trí <b>[I]</b> nói: <i>“Librarians are chronically underpaid but we don't do the job just for the money.”</i> → Câu cần chèn giải thích trực tiếp lý do làm nghề (niềm hạnh phúc khi giúp người kém may mắn hơn), sau đó câu sau nối tiếp tự nhiên: <i>“More money is always good, but...”</i>."}, {"num": 89, "part": "p5", "type": "mcq", "ev": "ev_89", "prompt": "Gap [89] — Chọn đoạn văn (A–I) phù hợp nhất cho chỗ trống [89]:", "options": ["A", "B", "C", "D", "E", "F", "G", "H", "I"], "answer": "D", "explain": "<b>Liên kết mạch văn → Đoạn D:</b> Đoạn mở bài giới thiệu cuộc tranh cãi tay đôi với vị CEO. Đoạn <b>D</b> mở đầu lời thoại của ông ta (<i>“You see that tree over there?” he shouted... “It doesn't have any value until it's cut down.”</i>) và kết bằng <i>“giving him the opening to carry on”</i> → khớp hoàn hảo với lời nói tiếp nối ngay sau chỗ trống [89]: <i>“Unless, of course, you tree huggers...”</i>."}, {"num": 90, "part": "p5", "type": "mcq", "ev": "ev_90", "prompt": "Gap [90] — Chọn đoạn văn (A–I) phù hợp nhất cho chỗ trống [90]:", "options": ["A", "B", "C", "D", "E", "F", "G", "H", "I"], "answer": "F", "explain": "<b>Liên kết mạch văn → Đoạn F:</b> Cụm <i>“What had made me speechless”</i> ở đoạn <b>F</b> quy chiếu trực tiếp về <i>“I was dumbstruck”</i> ở đoạn D, thừa nhận rằng theo logic kinh tế học thông thường thì ông CEO đúng. Sau đó đoạn văn kế tiếp lập tức chuyển ý đối lập: <i>“<b>But</b> the perspective through which I viewed the forest... was radically different.”</i>."}, {"num": 91, "part": "p5", "type": "mcq", "ev": "ev_91", "prompt": "Gap [91] — Chọn đoạn văn (A–I) phù hợp nhất cho chỗ trống [91]:", "options": ["A", "B", "C", "D", "E", "F", "G", "H", "I"], "answer": "C", "explain": "<b>Liên kết mạch văn → Đoạn C:</b> Đoạn trước nói cây gỗ chỉ là một phần rất nhỏ (<i>a tiny minority of the lifeforms</i>) trong quần thể rừng. Đoạn <b>C</b> liệt kê hàng chục nghìn loài sinh vật còn lại (vi sinh vật trong đất, giun, côn trùng, địa y, rêu...) → dẫn thẳng vào câu tổng kết ngay sau [91]: <i>“<b>This is the community</b> that we recognize as a forest...”</i>."}, {"num": 92, "part": "p5", "type": "mcq", "ev": "ev_92", "prompt": "Gap [92] — Chọn đoạn văn (A–I) phù hợp nhất cho chỗ trống [92]:", "options": ["A", "B", "C", "D", "E", "F", "G", "H", "I"], "answer": "H", "explain": "<b>Liên kết mạch văn → Đoạn H:</b> Đoạn <b>H</b> giải thích rằng “rừng trồng lại” thực chất chỉ là đồn điền cây công nghiệp, không còn sức chống chịu hay tự bảo vệ của rừng tự nhiên → dẫn trực tiếp sang hệ quả ở đoạn sau [92]: <i>“<b>Consequently</b>, companies require geneticists..., herbicides..., insecticides..., fertilizers..., and firefighters.”</i>."}, {"num": 93, "part": "p5", "type": "mcq", "ev": "ev_93", "prompt": "Gap [93] — Chọn đoạn văn (A–I) phù hợp nhất cho chỗ trống [93]:", "options": ["A", "B", "C", "D", "E", "F", "G", "H", "I"], "answer": "E", "explain": "<b>Liên kết mạch văn → Đoạn E:</b> Cụm <i>“these practices”</i> ở đầu đoạn <b>E</b> quy chiếu trực tiếp về các hoạt động phun thuốc diệt cỏ/trừ sâu, chặt trắng và dùng máy móc hạng nặng vừa mô tả ở đoạn trước [93], đồng thời phê phán việc lâm nghiệp ngụy biện đó là “quản lý rừng hợp lý”."}, {"num": 94, "part": "p5", "type": "mcq", "ev": "ev_94", "prompt": "Gap [94] — Chọn đoạn văn (A–I) phù hợp nhất cho chỗ trống [94]:", "options": ["A", "B", "C", "D", "E", "F", "G", "H", "I"], "answer": "A", "explain": "<b>Liên kết mạch văn → Đoạn A:</b> Đoạn trước ví việc khai thác tận diệt như giết con ngỗng đẻ trứng vàng. Đoạn <b>A</b> đưa ra giải pháp khai thác bền vững (<i>selective logging</i>) giúp thu hoạch vô thời hạn (<i>indefinitely</i> — lặp từ khóa với <i>yield golden eggs indefinitely</i> ở đoạn trước) mà không hủy hoại đa dạng sinh học."}, {"num": 95, "part": "p5", "type": "mcq", "ev": "ev_95", "prompt": "Gap [95] — Chọn đoạn văn (A–I) phù hợp nhất cho chỗ trống [95]:", "options": ["A", "B", "C", "D", "E", "F", "G", "H", "I"], "answer": "G", "explain": "<b>Liên kết mạch văn → Đoạn G:</b> Đoạn trước nêu dịch vụ sinh thái đầu tiên của cây (hấp thụ CO₂, nhả O₂). Đoạn <b>G</b> mở đầu bằng <i>“<b>Likewise</b>, the roots of the tree...”</i> bổ sung thêm các dịch vụ tự nhiên khác (chống xói mòn, điều hòa thời tiết, tạo môi trường sống) → kết nối hoàn hảo với câu mở đầu đoạn cuối: <i>“<b>All of these natural services</b> performed by that single standing tree...”</i>.<br>• Hai đoạn thừa là <b>B</b> (công viên đô thị) và <b>I</b> (tín chỉ carbon)."}, {"num": 96, "part": "p6", "type": "mcq", "ev": "ev_96", "prompt": "TRUE / FALSE / NOT GIVEN — Statement 96:<br><i>Each person is born with specific cultural traits.</i>", "options": ["TRUE", "FALSE", "NOT GIVEN"], "answer": "FALSE", "explain": "<b>Dẫn chứng [P1]:</b> <i>“Culture is learned; it is not something that is biologically determined.”</i><br>• Văn hóa là thứ học được chứ không phải bẩm sinh/quyết định bởi sinh học → mâu thuẫn trực tiếp với <i>born with specific cultural traits</i> → <b>FALSE</b>."}, {"num": 97, "part": "p6", "type": "mcq", "ev": "ev_97", "prompt": "TRUE / FALSE / NOT GIVEN — Statement 97:<br><i>Certain animals can be referred to with different words in Nuer culture.</i>", "options": ["TRUE", "FALSE", "NOT GIVEN"], "answer": "TRUE", "explain": "<b>Dẫn chứng [P2]:</b> <i>“The Nuer people of Sudan... their entire lifestyle centered on cattle, so their language has dozens of words for cattle.”</i><br>• Ngôn ngữ người Nuer có hàng chục từ khác nhau để gọi gia súc (<i>cattle</i>) → <b>TRUE</b>."}, {"num": 98, "part": "p6", "type": "mcq", "ev": "ev_98", "prompt": "TRUE / FALSE / NOT GIVEN — Statement 98:<br><i>The Hopi people's expression of time is more limited compared to English speakers.</i>", "options": ["TRUE", "FALSE", "NOT GIVEN"], "answer": "NOT GIVEN", "explain": "<b>Dẫn chứng [P2]:</b> Bài đọc chỉ mô tả cách phân chia thời gian của người Hopi <b>khác</b> tiếng Anh (phân biệt sự việc đã/đang tồn tại vs chưa tồn tại, không tách bạch quá khứ và hiện tại), hoàn toàn <b>không</b> so sánh hay đánh giá cách diễn đạt của họ là “hạn chế hơn” (<i>more limited</i>) → <b>NOT GIVEN</b>."}, {"num": 99, "part": "p6", "type": "mcq", "ev": "ev_99", "prompt": "TRUE / FALSE / NOT GIVEN — Statement 99:<br><i>A casual exchange from a North Korean may sound unfriendly to a South Korean.</i>", "options": ["TRUE", "FALSE", "NOT GIVEN"], "answer": "TRUE", "explain": "<b>Dẫn chứng [P3]:</b> Câu đáp xã giao bình thường của người Triều Tiên (<i>“ilupsopaeda”</i> = Không có gì nhiều / Tôi ổn) lại mang nghĩa <i>“Mind your own business!”</i> (= Lo chuyện của anh đi!) đối với người Hàn Quốc → nghe rất thiếu thân thiện → <b>TRUE</b>."}, {"num": 100, "part": "p6", "type": "mcq", "ev": "ev_100", "prompt": "TRUE / FALSE / NOT GIVEN — Statement 100:<br><i>Some Hollywood terms are derived from murder mystery films.</i>", "options": ["TRUE", "FALSE", "NOT GIVEN"], "answer": "NOT GIVEN", "explain": "<b>Dẫn chứng [P4]:</b> Bài đọc chỉ lấy ví dụ câu hô <i>“Kill the baby!”</i> trên phim trường Hollywood không phải nói về giết trẻ em mà là lệnh tắt đèn nhỏ; hoàn toàn <b>không đề cập</b> thuật ngữ đó bắt nguồn từ phim trinh thám/án mạng (<i>murder mystery films</i>) → <b>NOT GIVEN</b>."}, {"num": 101, "part": "p6", "type": "fill", "ev": "ev_101", "prompt": "Summary Completion (NO MORE THAN TWO WORDS) — Blank (101):<br>“Although humans possess the (101) ________ to learn languages...”", "answers": ["innate ability"], "displayAnswer": "innate ability", "explain": "<b>Dẫn chứng [P1]:</b> <i>“This is in contrast to our <b>innate ability</b> to acquire language.”</i> (2 từ, đúng yêu cầu đề bài)."}, {"num": 102, "part": "p6", "type": "fill", "ev": "ev_102", "prompt": "Summary Completion (NO MORE THAN TWO WORDS) — Blank (102):<br>“...cultures that highly regard (102) ________ might have a richer vocabulary to denote relationships.”", "answers": ["kinship"], "displayAnswer": "kinship", "explain": "<b>Dẫn chứng [P2]:</b> <i>“Similarly, the complexity of vocabulary in a language to describe family relationships varies depending on the role of <b>kinship</b> in that culture.”</i>"}, {"num": 103, "part": "p6", "type": "fill", "ev": "ev_103", "prompt": "Summary Completion (NO MORE THAN TWO WORDS) — Blank (103):<br>“Secondly, the (103) ________ of any language constantly receives new additions...”", "answers": ["lexicon"], "displayAnswer": "lexicon", "explain": "<b>Dẫn chứng [P3]:</b> <i>“...as new words and expressions are added to the <b>lexicon</b> and meanings of words are altered.”</i>"}, {"num": 104, "part": "p6", "type": "fill", "ev": "ev_104", "prompt": "Summary Completion (NO MORE THAN TWO WORDS) — Blank (104):<br>“This is illustrated by the (104) ________ employed only in certain professions...”", "answers": ["focal vocabulary"], "displayAnswer": "focal vocabulary", "explain": "<b>Dẫn chứng [P4]:</b> <i>“Many groups have their own ‘<b>focal vocabulary</b>,’ that is, a specialized set of terms that are important to them and what they do.”</i>"}, {"num": 105, "part": "p6", "type": "fill", "ev": "ev_105", "prompt": "Summary Completion (NO MORE THAN TWO WORDS) — Blank (105):<br>“...while the words and (105) ________ of desirable social groups are often copied...”", "answers": ["speech patterns"], "displayAnswer": "speech patterns", "explain": "<b>Dẫn chứng [P4]:</b> <i>“...taking on the <b>speech patterns</b> and vocabulary associated in their culture with the higher social status.”</i>"}, {"num": 106, "part": "p7", "type": "fill", "ev": "ev_106", "prompt": "Word Formation (106) — <b>(CULTURE)</b>: “...closely linked to the youth (106) ________ known for challenging social conventions...”", "answers": ["counterculture"], "displayAnswer": "counterculture", "explain": "<b>Danh từ ghép:</b> <code>counterculture</code> = trào lưu phản văn hóa (phong trào thanh niên phản kháng các quy chuẩn xã hội truyền thống ở thế kỷ trước)."}, {"num": 107, "part": "p7", "type": "fill", "ev": "ev_107", "prompt": "Word Formation (107) — <b>(NUMBER)</b>: “Currently, vegetarians span all walks of life, far (107) ________ the old ‘tree-hugging’ stereotypes.”", "answers": ["outnumbering"], "displayAnswer": "outnumbering", "explain": "<b>Phân từ hiện tại:</b> <code>outnumber</code> (đông hơn về số lượng) → rút gọn mệnh đề chủ động: <b>outnumbering</b>."}, {"num": 108, "part": "p7", "type": "fill", "ev": "ev_108", "prompt": "Word Formation (108) — <b>(MEAT)</b>: “...consciously adopting a (108) ________ diet...”", "answers": ["meatless", "meat-free"], "displayAnswer": "meatless (chấp nhận: meat-free)", "explain": "<b>Tính từ phủ định:</b> <code>meatless</code> (1 từ duy nhất đúng yêu cầu đề bài) = không thịt (chế độ ăn chay)."}, {"num": 109, "part": "p7", "type": "fill", "ev": "ev_109", "prompt": "Word Formation (109) — <b>(AIL)</b>: “...avoid its links to chronic (109) ________ like heart disease and arthritis.”", "answers": ["ailments"], "displayAnswer": "ailments", "explain": "<b>Danh từ số nhiều:</b> <code>ailment</code> (chứng bệnh) → dùng số nhiều <b>ailments</b> vì phía sau liệt kê 2 bệnh (<i>heart disease and arthritis</i>) và không có mạo từ."}, {"num": 110, "part": "p7", "type": "fill", "ev": "ev_110", "prompt": "Word Formation (110) — <b>(JUST)</b>: “Furthermore, many are (110) ________ concerned about the accumulation of chemical treatments...”", "answers": ["justifiably", "justly"], "displayAnswer": "justifiably (chấp nhận: justly)", "explain": "<b>Trạng từ bổ nghĩa tính từ:</b> <code>justifiably concerned</code> = lo ngại một cách hoàn toàn chính đáng, có cơ sở."}, {"num": 111, "part": "p7", "type": "fill", "ev": "ev_111", "prompt": "Word Formation (111) — <b>(PROFIT)</b>: “...used in intensive industrial farming to make it most (111) ________.”", "answers": ["profitable"], "displayAnswer": "profitable", "explain": "<b>Cấu trúc <code>make + O + Adj</code>:</b> Cần tính từ <b>profitable</b> (= sinh lời cao nhất)."}, {"num": 112, "part": "p7", "type": "fill", "ev": "ev_112", "prompt": "Word Formation (112) — <b>(BALANCE)</b>: “...may trigger serious hormonal (112) ________ and behavioral disorders.”", "answers": ["imbalances"], "displayAnswer": "imbalances", "explain": "<b>Danh từ phủ định số nhiều:</b> <code>hormonal imbalances</code> = chứng mất cân bằng nội tiết tố (song song số nhiều với <i>behavioral disorders</i>)."}, {"num": 113, "part": "p7", "type": "fill", "ev": "ev_113", "prompt": "Word Formation (113) — <b>(HIGH)</b>: “Concurrently, (113) ________ awareness of modern agricultural methods has also led to humanitarian concerns.”", "answers": ["heightened"], "displayAnswer": "heightened", "explain": "<b>Collocation chuẩn:</b> <code>heightened awareness</code> = nhận thức được nâng cao (tính từ phân từ từ động từ <i>heighten</i>)."}, {"num": 114, "part": "p7", "type": "fill", "ev": "ev_114", "prompt": "Word Formation (114) — <b>(LIVE)</b>: “...the systemic suffering inflicted upon (114) ________ such as...”", "answers": ["livestock"], "displayAnswer": "livestock", "explain": "<b>Danh từ ghép:</b> <code>livestock</code> = gia súc, vật nuôi trong trang trại (danh từ không đếm được, khớp với ví dụ <i>calves</i> và gia cầm ở vế sau)."}, {"num": 115, "part": "p7", "type": "fill", "ev": "ev_115", "prompt": "Word Formation (115) — <b>(CONFINE)</b>: “...such as the severe (115) ________ of calves to produce veal...”", "answers": ["confinement"], "displayAnswer": "confinement", "explain": "<b>Danh từ:</b> Sau <code>the + Adj (severe)</code> và trước <code>of</code> cần danh từ <b>confinement</b> (= sự giam nhốt chật hẹp)."}, {"num": 116, "part": "p8", "type": "error", "ev": "ev_116", "prompt": "Lỗi sai #1 (Câu 116) — Tìm số dòng, từ sai và cách sửa trong đoạn văn bên trái:", "line": "2", "errorWord": "with", "correction": "by", "answers": ["2 | with -> by", "line 2: with -> by", "with -> by", "by"], "displayAnswer": "Dòng 2: with → by", "explain": "<b>Cụm giới từ cố định (Dòng 2):</b> <code>by the name of + tên</code> (= mang tên là Ts'ai Lun). Không dùng <i>with the name of</i>."}, {"num": 117, "part": "p8", "type": "error", "ev": "ev_117", "prompt": "Lỗi sai #2 (Câu 117) — Tìm số dòng, từ sai và cách sửa trong đoạn văn bên trái:", "line": "5", "errorWord": "surrounded", "correction": "surrounding", "answers": ["5 | surrounded -> surrounding", "line 5: surrounded -> surrounding", "surrounded -> surrounding", "surrounding"], "displayAnswer": "Dòng 5: surrounded → surrounding", "explain": "<b>Rút gọn mệnh đề quan hệ chủ động (Dòng 5):</b> <i>The legends <b>surrounding</b> this invention</i> (= những truyền thuyết xoay quanh phát minh này — mang nghĩa chủ động <i>which surround</i>, không dùng bị động <i>surrounded</i>)."}, {"num": 118, "part": "p8", "type": "error", "ev": "ev_118", "prompt": "Lỗi sai #3 (Câu 118) — Tìm số dòng, từ sai và cách sửa trong đoạn văn bên trái:", "line": "8", "errorWord": "continuing", "correction": "continuous", "answers": ["8 | continuing -> continuous", "line 8: continuing -> continuous", "continuing -> continuous", "continuous"], "displayAnswer": "Dòng 8: continuing → continuous", "explain": "<b>Từ dễ gây nhầm lẫn (Dòng 8):</b> <code>a continuous roll</code> = một cuộn giấy liền mạch, liên tục không đứt đoạn (về mặt không gian/vật lý). <i>Continuing</i> dùng cho sự việc đang tiếp diễn theo thời gian."}, {"num": 119, "part": "p8", "type": "error", "ev": "ev_119", "prompt": "Lỗi sai #4 (Câu 119) — Tìm số dòng, từ sai và cách sửa trong đoạn văn bên trái:", "line": "10", "errorWord": "and", "correction": "to", "answers": ["10 | and -> to", "line 10: and -> to", "and -> to", "to"], "displayAnswer": "Dòng 10: and → to", "explain": "<b>Cấu trúc cố định (Dòng 10):</b> <code>range from A to B</code> (= trải dài từ giấy trắng mịn đến giấy gói màu nâu dai). Không dùng <i>from A and B</i>."}, {"num": 120, "part": "p8", "type": "error", "ev": "ev_120", "prompt": "Lỗi sai #5 (Câu 120) — Tìm số dòng, từ sai và cách sửa trong đoạn văn bên trái:", "line": "11", "errorWord": "before", "correction": "ago", "answers": ["11 | before -> ago", "line 11: before -> ago", "before -> ago", "ago"], "displayAnswer": "Dòng 11: before → ago", "explain": "<b>Trạng từ chỉ thời gian (Dòng 11):</b> Câu đang đối chiếu với mốc hiện tại (<i>today ... wouldn't exist</i>) nên phải dùng <code>centuries ago</code> (= cách đây hàng thế kỷ). <i>Before</i> chỉ dùng trước một mốc quá khứ cụ thể."}, {"num": 121, "part": "p9", "type": "fill", "prompt": "The fraudster was given the maximum prison sentence as a warning to others. <b>(EXAMPLE)</b><br>→ The fraudster ________________________________ with the maximum prison sentence.", "answers": ["was made an example of"], "displayAnswer": "was made an example of", "explain": "<b>Thành ngữ bị động (5 từ):</b> <code>make an example of sb</code> (= xử phạt ai để làm gương/răn đe người khác) → bị động: <code>The fraudster <b>was made an example of</b> with the maximum prison sentence.</code>"}, {"num": 122, "part": "p9", "type": "fill", "prompt": "The children were so tired that they fell asleep almost immediately. <b>(EXHAUSTION)</b><br>→ Such ________________________________________ like a light.", "answers": ["was the children's exhaustion that they went out", "was their exhaustion that the children went out", "was the exhaustion of the children that they went out"], "displayAnswer": "was the children's exhaustion that they went out", "explain": "<b>Đảo ngữ với Such + Thành ngữ (8 từ):</b> <code>Such + be + N + that + S + V</code> kết hợp thành ngữ <code>go out like a light</code> (= ngủ thiếp đi ngay lập tức)."}, {"num": 123, "part": "p9", "type": "fill", "prompt": "It seemed to me that they already knew each other. <b>(ACQUAINTED)</b><br>→ I was under ________________________________________.", "answers": ["the impression that they were already acquainted", "the impression they were already acquainted"], "displayAnswer": "the impression that they were already acquainted", "explain": "<b>Cấu trúc tương đương (7 từ):</b> <code>be under the impression (that)...</code> (= có cảm giác/nghĩ rằng) + <code>be acquainted</code> (= quen biết nhau)."}, {"num": 124, "part": "p9", "type": "fill", "prompt": "Catherine never thought of paying for her medical bills with her children's money. <b>(COVER)</b><br>→ It never crossed ________________________________________ with her children's money.", "answers": ["Catherine's mind to cover her medical bills", "Catherine's mind to cover the medical bills"], "displayAnswer": "Catherine's mind to cover her medical bills", "explain": "<b>Thành ngữ + Collocation (7 từ):</b> <code>It never crossed sb's mind to V</code> (= chưa từng nảy ra trong đầu ai ý định làm gì) + <code>cover (her) medical bills</code> (= trang trải viện phí)."}, {"num": 125, "part": "p9", "type": "fill", "prompt": "With multiple delays, I fear this project cannot be saved. <b>(LIKELY)</b><br>→ Having been ________________________________________ in the water.", "answers": ["delayed multiple times, this project is likely dead", "delayed multiple times, the project is likely dead", "delayed repeatedly, this project is likely dead", "delayed several times, this project is likely dead"], "displayAnswer": "delayed multiple times, this project is likely dead", "explain": "<b>Phân từ hoàn thành bị động + Thành ngữ (8 từ):</b> <code>Having been delayed multiple times</code> + thành ngữ <code>be dead in the water</code> (= chết yểu, không còn cơ hội cứu vãn)."}, {"num": 126, "part": "p9", "type": "fill", "prompt": "It is typical for teenagers to be defiant towards their parents. <b>(REBELLING)</b><br>→ Teenagers ________________________________________ the course.", "answers": ["rebelling against their parents is par for", "rebelling against parents is par for"], "displayAnswer": "rebelling against their parents is par for", "explain": "<b>Cụm danh động từ làm chủ ngữ + Thành ngữ (7 từ):</b> <code>rebel against sb</code> (= chống đối/nổi loạn chống lại) + <code>be par for the course</code> (= là chuyện thường tình, đúng như dự đoán)."}, {"num": 127, "part": "p9", "type": "fill", "prompt": "Leon was suspended for one week for breaking the rules repeatedly. <b>(EARNED)</b><br>→ Repeatedly running ________________________________________ suspension.", "answers": ["afoul of the rules earned Leon a one-week", "foul of the rules earned Leon a one-week", "afoul of the rules earned Leon a week's", "foul of the rules earned Leon a week's"], "displayAnswer": "afoul of the rules earned Leon a one-week", "explain": "<b>Thành ngữ C2 (8 từ):</b> <code>run afoul / foul of the rules</code> (= vi phạm quy định) + <code>earn sb a one-week / a week's suspension</code> (= khiến ai lãnh án đình chỉ 1 tuần)."}, {"num": 128, "part": "p9", "type": "fill", "prompt": "The construction has not seen much progress since the start of the year. <b>(HEADWAY)</b><br>→ Little ________________________________________ since the start of the year.", "answers": ["headway has been made in the construction", "headway has been made with the construction", "headway has been made on the construction"], "displayAnswer": "headway has been made in the construction", "explain": "<b>Collocation bị động (7 từ):</b> <code>make headway in/with/on sth</code> (= đạt được tiến triển) → bị động: <code>Little <b>headway has been made in the construction</b>...</code>"}, {"num": 129, "part": "p9", "type": "fill", "prompt": "Americans are disappointed with the fact that their taxes are paying for foreign wars. <b>(DISMAY)</b><br>→ Much to the Americans' ________________________________________ the bill for foreign wars.", "answers": ["dismay, their taxes are footing", "dismay, their taxes have been footing"], "displayAnswer": "dismay, their taxes are footing", "explain": "<b>Cụm cảm xúc + Thành ngữ (5 từ):</b> <code>Much to sb's dismay</code> (= trước sự thất vọng/chán nản của ai) + <code>foot the bill for sth</code> (= gánh chi phí/trả tiền cho việc gì)."}, {"num": 130, "part": "p9", "type": "fill", "prompt": "Plastic surgery changed Jim's looks to the point that we do not recognize him anymore. <b>(RECOGNITION)</b><br>→ Jim's looks ________________________________________ to plastic surgery.", "answers": ["have changed beyond recognition due", "changed beyond recognition due", "have changed beyond all recognition due", "have been changed beyond recognition due", "were changed beyond recognition due", "have changed beyond recognition owing", "changed beyond recognition owing", "have changed beyond recognition thanks", "changed beyond recognition thanks"], "displayAnswer": "have changed beyond recognition due", "explain": "<b>Thành ngữ C1 (5 từ):</b> <code>change beyond (all) recognition</code> (= thay đổi đến mức không còn nhận ra) + <code>due to / owing to / thanks to</code> (= do/nhờ phẫu thuật thẩm mỹ)."}];
+const Q_MAP = Object.fromEntries(QUESTIONS.map(q => [q.num, q]));
+
+/* =========================================================
+   3. STATE & PERSISTENCE
+   ========================================================= */
+const ACCOUNTS_INDEX_KEY = 'vstep_hsg_139_accounts_v1';
+const ACTIVE_USER_KEY = 'vstep_hsg_139_active_user_v1';
+
+const State = {
+  partId: 'p1',
+  mode: 'practice',
+  showAllKeys: false,
+  submitted: false,
+  soundEnabled: true,
+  fontScale: 'md',
+  timerSec: DEFAULT_TIMER_SEC,
+  timerRunning: false,
+  answers: {},
+  flags: {},
+  activeEvidence: null,
+  paletteAll: false,
+  p1Filter: 'all',
+  currentUser: null
+};
+let timerHandle = null;
+
+function userStorageKey(userId) {
+  return userId ? ('vstep_hsg_139_u_' + userId) : 'vstep_hsg_139_v1';
+}
+function getAccountsList() {
+  try { return JSON.parse(localStorage.getItem(ACCOUNTS_INDEX_KEY) || '[]'); } catch (e) { return []; }
+}
+function saveAccountsList(list) {
+  try { localStorage.setItem(ACCOUNTS_INDEX_KEY, JSON.stringify(list)); } catch (e) {}
+}
+
+function loadStateForUser(userObj) {
+  State.currentUser = userObj || null;
+  State.answers = {};
+  State.flags = {};
+  State.submitted = false;
+  State.showAllKeys = false;
+  State.timerSec = DEFAULT_TIMER_SEC;
+  State.timerRunning = false;
+  clearInterval(timerHandle);
+  try {
+    const raw = localStorage.getItem(userStorageKey(userObj ? userObj.id : null));
+    if (raw) {
+      const d = JSON.parse(raw);
+      if (d.answers) State.answers = d.answers;
+      if (d.flags) State.flags = d.flags;
+      if (d.mode) State.mode = d.mode;
+      if (typeof d.submitted === 'boolean') State.submitted = d.submitted;
+      if (typeof d.showAllKeys === 'boolean') State.showAllKeys = d.showAllKeys;
+      if (typeof d.soundEnabled === 'boolean') State.soundEnabled = d.soundEnabled;
+      if (d.fontScale) State.fontScale = d.fontScale;
+      if (typeof d.timerSec === 'number') State.timerSec = d.timerSec;
+    }
+  } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const activeId = localStorage.getItem(ACTIVE_USER_KEY);
+    if (activeId) {
+      const list = getAccountsList();
+      const found = list.find(u => u.id === activeId);
+      if (found) { loadStateForUser(found); return; }
+    }
+  } catch (e) {}
+  loadStateForUser(null);
+}
+
+function saveState() {
+  try {
+    const key = userStorageKey(State.currentUser ? State.currentUser.id : null);
+    const totalAns = Object.keys(State.answers).length;
+    const totalRight = Object.values(State.answers).filter(x => x.isCorrect).length;
+    localStorage.setItem(key, JSON.stringify({
+      answers: State.answers,
+      flags: State.flags,
+      mode: State.mode,
+      submitted: State.submitted,
+      showAllKeys: State.showAllKeys,
+      soundEnabled: State.soundEnabled,
+      fontScale: State.fontScale,
+      timerSec: State.timerSec,
+      updatedAt: new Date().toISOString()
+    }));
+    if (State.currentUser) {
+      const list = getAccountsList();
+      const idx = list.findIndex(u => u.id === State.currentUser.id);
+      if (idx >= 0) {
+        list[idx].answered = totalAns;
+        list[idx].correct = totalRight;
+        list[idx].updatedAt = new Date().toISOString();
+        saveAccountsList(list);
+      }
+    }
+  } catch (e) {}
+}
+
+function norm(s) {
+  return (s || '').toLowerCase().trim()
+    .replace(/[’‘`]/g, "'")
+    .replace(/[.?!]+$/g, '')
+    .replace(/\s+/g, ' ');
+}
+
+function showToast(msg, kind = 'info') {
+  const area = document.getElementById('toastArea');
+  const el = document.createElement('div');
+  const cls = kind === 'ok' ? 'bg-emerald-600 text-white' : kind === 'err' ? 'bg-rose-600 text-white' : 'bg-slate-800 text-white';
+  el.className = `${cls} px-3.5 py-2 rounded-xl shadow-lg text-xs font-bold transition-opacity duration-300`;
+  el.textContent = msg;
+  area.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2200);
+}
+
+/* =========================================================
+   4. INTERACTION HANDLERS
+   ========================================================= */
+function isFeedbackVisible(num) {
+  if (State.submitted || State.showAllKeys) return true;
+  if (State.mode === 'practice') return !!State.answers[num];
+  return false;
+}
+
+function chooseMCQ(num, opt) {
+  const q = Q_MAP[num];
+  if (!q) return;
+  if (State.mode === 'exam' && State.submitted) return;
+  const isCorrect = opt === q.answer;
+  State.answers[num] = { val: opt, isCorrect };
+  if (State.mode === 'practice') {
+    if (isCorrect) SoundFX.correct(); else SoundFX.wrong();
+  } else {
+    SoundFX.click();
+  }
+  saveState();
+  renderAll();
+}
+
+function checkFill(num) {
+  const q = Q_MAP[num];
+  const inp = document.getElementById('inp_' + num);
+  if (!q || !inp) return;
+  const v = inp.value.trim();
+  if (!v) { showToast('Hãy nhập đáp án trước khi kiểm tra!', 'err'); inp.focus(); return; }
+  const isCorrect = q.answers.some(a => norm(a) === norm(v));
+  State.answers[num] = { val: v, isCorrect };
+  if (State.mode === 'practice') {
+    if (isCorrect) SoundFX.correct(); else SoundFX.wrong();
+  } else {
+    SoundFX.click();
+  }
+  saveState();
+  renderAll();
+}
+
+function checkErrorItem(num) {
+  const q = Q_MAP[num];
+  const lEl = document.getElementById('err_line_' + num);
+  const wEl = document.getElementById('err_word_' + num);
+  const cEl = document.getElementById('err_corr_' + num);
+  if (!q || !lEl || !wEl || !cEl) return;
+  const line = lEl.value.trim();
+  const errW = wEl.value.trim();
+  const corr = cEl.value.trim();
+  if (!line && !errW && !corr) {
+    showToast('Hãy nhập Số dòng, Từ sai và Từ sửa đúng!', 'err');
+    lEl.focus();
+    return;
+  }
+  const isCorrect = (norm(line) === norm(q.line)) && (norm(errW) === norm(q.errorWord)) && (norm(corr) === norm(q.correction));
+  const combined = `Dòng ${line || '?'}: ${errW || '?'} → ${corr || '?'}`;
+  State.answers[num] = { val: combined, line, errorWord: errW, correction: corr, isCorrect };
+  if (State.mode === 'practice') {
+    if (isCorrect) SoundFX.correct(); else SoundFX.wrong();
+  } else {
+    SoundFX.click();
+  }
+  saveState();
+  renderAll();
+}
+
+function revealFill(num) {
+  const q = Q_MAP[num];
+  if (!q) return;
+  SoundFX.click();
+  State.answers[num] = { val: '(Xem KEY)', isCorrect: false, revealed: true };
+  saveState();
+  renderAll();
+}
+
+function toggleFlag(num) {
+  State.flags[num] = !State.flags[num];
+  SoundFX.click();
+  saveState();
+  renderAll();
+}
+
+function setP1Filter(f) {
+  State.p1Filter = f;
+  SoundFX.click();
+  renderAll();
+}
+
+function highlightEvidence(evId) {
+  State.activeEvidence = evId;
+  SoundFX.click();
+  renderLeftPane();
+  setTimeout(() => {
+    const el = document.getElementById(evId);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 45);
+}
+
+function jumpToQuestion(num) {
+  const q = Q_MAP[num];
+  if (!q) return;
+  if (State.partId !== q.part) {
+    State.partId = q.part;
+    State.activeEvidence = null;
+    renderAll();
+  }
+  SoundFX.click();
+  setTimeout(() => {
+    const el = document.getElementById('qcard_' + num);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 45);
+}
+
+function switchPart(partId) {
+  State.partId = partId;
+  State.activeEvidence = null;
+  SoundFX.click();
+  renderAll();
+  const l = document.getElementById('paneLeft');
+  const r = document.getElementById('paneRight');
+  if (l) l.scrollTop = 0;
+  if (r) r.scrollTop = 0;
+}
+
+function openModal(title, desc, onConfirm) {
+  const m = document.getElementById('confirmModal');
+  document.getElementById('modalTitle').textContent = title;
+  document.getElementById('modalDesc').textContent = desc;
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+  const okBtn = document.getElementById('modalOk');
+  const newOk = okBtn.cloneNode(true);
+  okBtn.parentNode.replaceChild(newOk, okBtn);
+  newOk.addEventListener('click', () => {
+    m.classList.add('hidden');
+    m.classList.remove('flex');
+    onConfirm();
+  });
+}
+
+function finalizeExamSubmit() {
+  QUESTIONS.filter(q => q.type === 'fill').forEach(q => {
+    const inp = document.getElementById('inp_' + q.num);
+    if (inp && inp.value.trim()) {
+      const v = inp.value.trim();
+      State.answers[q.num] = { val: v, isCorrect: q.answers.some(a => norm(a) === norm(v)) };
+    }
+  });
+  QUESTIONS.filter(q => q.type === 'error').forEach(q => {
+    const lEl = document.getElementById('err_line_' + q.num);
+    const wEl = document.getElementById('err_word_' + q.num);
+    const cEl = document.getElementById('err_corr_' + q.num);
+    if (lEl && wEl && cEl && (lEl.value.trim() || wEl.value.trim() || cEl.value.trim())) {
+      const line = lEl.value.trim(), errW = wEl.value.trim(), corr = cEl.value.trim();
+      const isCorrect = (norm(line) === norm(q.line)) && (norm(errW) === norm(q.errorWord)) && (norm(corr) === norm(q.correction));
+      State.answers[q.num] = { val: `Dòng ${line}: ${errW} → ${corr}`, line, errorWord: errW, correction: corr, isCorrect };
+    }
+  });
+  State.submitted = true;
+  clearInterval(timerHandle);
+  State.timerRunning = false;
+  saveState();
+  SoundFX.fanfare();
+  renderAll();
+  showToast('🎉 Đã nộp bài & mở khóa giải thích chi tiết cả 130 câu!', 'ok');
+}
+
+/* =========================================================
+   5. LEFT PANE RENDERER (PASSAGES & VSTEP STIMULI)
+   ========================================================= */
+function blankBadge(num, hint = '') {
+  const rec = State.answers[num];
+  const q = Q_MAP[num];
+  const fb = isFeedbackVisible(num);
+  let cls = 'blank-pill';
+  let txt = `(${num}) ______`;
+  if (rec && !rec.revealed) {
+    const shortVal = rec.val.replace(/^[A-D]\.\s*/, '').slice(0, 20);
+    txt = `(${num}) ${shortVal}`;
+    if (fb) cls += rec.isCorrect ? ' ok' : ' bad';
+    else cls += ' filled';
+  } else if (fb && q) {
+    const ansShort = (q.type === 'mcq' ? q.answer.replace(/^[A-D]\.\s*/, '') : (q.answers[0] || '')).slice(0, 20);
+    txt = `(${num}) ${ansShort}`;
+    cls += ' ok';
+  }
+  const evCls = State.activeEvidence === 'ev_' + num ? ' active-ev' : '';
+  const hintHtml = hint ? ` <span class="text-xs font-extrabold text-slate-500">(${hint})</span>` : '';
+  return `<span id="ev_${num}" onclick="jumpToQuestion(${num})" class="${cls}${evCls}" title="Bấm để nhảy tới câu ${num}">${txt}</span>${hintHtml}`;
+}
+
+function evSpan(id, text) {
+  const active = State.activeEvidence === id ? ' active-ev' : '';
+  return `<span id="${id}" class="ev-mark${active}">${text}</span>`;
+}
+
+function renderLeftPane() {
+  const left = document.getElementById('paneLeft');
+  const p = State.partId;
+  let html = '';
+
+  if (p === 'p1') {
+    const filters = [
+      { id: 'all', label: 'Tất cả 40 câu' },
+      { id: 'todo', label: 'Chưa làm' },
+      { id: 'wrong', label: 'Làm sai' },
+      { id: 'flag', label: '🚩 Đang gắn cờ' }
+    ];
+    html = `
+      <div class="space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-[#0F3A7D] text-xs font-extrabold border border-blue-200">
+          📚 PART 1A • GRAMMAR AND VOCABULARY (Questions 1–40 • 2.00 pts)
+        </div>
+        <h2 class="font-extrabold text-xl text-slate-900">Cẩm Nang Chiến Thuật HSG C1–C2 (Câu 1–40)</h2>
+        <div class="flex flex-wrap gap-1.5">
+          ${filters.map(f => `
+            <button type="button" onclick="setP1Filter('${f.id}')" class="px-3 py-1.5 rounded-lg text-xs font-bold border transition ${State.p1Filter === f.id ? 'bg-[#0F3A7D] text-white border-[#0F3A7D]' : 'bg-white text-slate-700 border-slate-200 hover:bg-blue-50'}">
+              ${f.label}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-[#0F3A7D]">1. Đảo ngữ & Thức giả định (Subjunctive & Inversion)</div>
+          <ul class="list-disc pl-5 space-y-1 text-slate-700">
+            <li><b>Giả định:</b> <code>require that + S + V-bare</code> (Q3), <code>lest + S + V-bare</code> (Q27), <code>would rather + S + V2/ed</code> (Q40).</li>
+            <li><b>Đảo ngữ điều kiện:</b> <code>Had there not been...</code> (Q4), <code>Were it not for + N</code> (hỗn hợp 2+3, Q24).</li>
+            <li><b>Đảo ngữ trạng từ phủ định:</b> <code>Not until + clause + did + S + V</code> (Q23), <code>Only after + had V3 + did + S + V</code> (Q32).</li>
+            <li><b>Nhượng bộ:</b> <code>Adv + Adj + though + S + V</code> (Q21: <i>Commercially successful though the film was</i>).</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-emerald-900">2. Thành ngữ & Cụm động từ đắt giá (Idioms & Phrasal Verbs)</div>
+          <ul class="list-disc pl-5 space-y-1 text-slate-700">
+            <li><code>run errands</code> (chạy việc vặt, Q1) • <code>play your cards right</code> (tính toán khôn ngoan, Q15)</li>
+            <li><code>in the offing</code> (sắp xảy ra, Q20) • <code>write sb off</code> (gạch tên/coi như hết thời, Q22)</li>
+            <li><code>clear the decks</code> (dọn dẹp chuẩn bị sẵn sàng, Q26) • <code>on a hiding to nothing</code> (cầm chắc thất bại, Q30)</li>
+            <li><code>cut one's losses</code> (cắt lỗ, Q31) • <code>check out with</code> (khớp khi đối chiếu, Q5)</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-amber-900">3. Từ vựng học thuật & Collocation C2</div>
+          <ul class="list-disc pl-5 space-y-1 text-slate-700">
+            <li><code>discursive</code> (lan man, Q6) • <code>adornment</code> (đồ trang sức, Q7) • <code>far-fetched</code> (gượng gạo, Q8)</li>
+            <li><code>malleable</code> (dễ uốn nắn, Q9) • <code>sound judgement</code> (phán đoán sáng suốt, Q10) • <code>anecdotal evidence</code> (Q14)</li>
+            <li><code>irreverent</code> (bất kính, Q19) • <code>insulated from</code> (tách biệt khỏi khó khăn, Q33) • <code>fecund</code> (màu mỡ, Q34) • <code>intrinsic to</code> (Q37)</li>
+          </ul>
+        </div>
+      </div>
+    `;
+  } else if (p === 'p2') {
+    html = `
+      <div class="space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-extrabold border border-emerald-200">
+          📝 PART 1B • GUIDED CLOZE TEST (Questions 41–60)
+        </div>
+
+        <article class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 leading-relaxed">
+          <h2 class="font-black text-lg text-[#0F3A7D]">Guided Cloze 1 (Questions 41–50): Public-Speaking Anxiety</h2>
+          <p>What makes people feel nervous about public speaking? Why do their hands shake, their knees quiver, their stomachs ${blankBadge(41)}, and their voices rise?</p>
+          <p>Researchers find that public-speaking anxiety is both a trait (a general tendency) and a state (anxiety ${blankBadge(42)} by a specific audience or setting). Causes include fears of humiliation, failure, making mistakes, or being unprepared, alongside perfectionism and performance pressure.</p>
+          <p>Communication apprehension may have a biological basis; some individuals inherit a tendency to feel anxious. However, speakers can manage this by focusing on changeable behaviors, like enhancing speaking skills, rather than on their ${blankBadge(43)} makeup. Conversely, psychology affects biology. A speaker's perception of the assignment, skills, and self-esteem interact to create anxiety. ${blankBadge(44)} with conflict, the brain triggers a “fight-or-flight” ${blankBadge(45)}, increasing breathing rates, adrenaline, and blood ${blankBadge(46)}. These physiological changes cause a rapid heartbeat, shaking, quivering voice, or stomach “butterflies”. ${blankBadge(47)}, speakers may minimize eye contact, use vocalized pauses (“um,” “ah”), or speak too rapidly. ${blankBadge(48)} uncomfortable, the body is simply attempting to assist with the task.</p>
+          <p>Regardless, apprehension seems to follow a predictable ${blankBadge(49)}, with people generally feeling most nervous right before presenting, when uncertainty is highest. The second highest anxiety level occurs when the instructor explains the assignment, while the least anxiety is felt during preparation. Understanding this helps speakers manage anxiety when it ${blankBadge(50)}. Because anxiety decreases once speaking begins and diminishes through positive preparation, starting early ensures both a better speech and greater confidence.</p>
+        </article>
+
+        <article class="p-5 rounded-2xl bg-emerald-50/40 border border-emerald-200 space-y-3 leading-relaxed">
+          <h2 class="font-black text-lg text-emerald-950">Guided Cloze 2 (Questions 51–60): The Comeback of Handwriting</h2>
+          <p>In many schools, handwriting has begun to make a modest comeback. For years, it was ${blankBadge(51)} dismissed as a nostalgic skill, likely to be eclipsed by keyboards. Yet recent classroom experiments suggest that putting pen to paper can ${blankBadge(52)} memory in ways typing often cannot. The point is not to ${blankBadge(53)} one tool against the other, but to ask which tool best suits a particular task. When pupils take handwritten notes, they are ${blankBadge(54)} to compress ideas, deciding what matters before it reaches the page. That act of selection can ${blankBadge(55)} understanding. By contrast, laptops make it easy to transcribe a lesson word ${blankBadge(56)} word, a habit that can create the illusion of learning without much processing.</p>
+          <p>None of this means schools should turn their backs on digital literacy. A child who cannot search responsibly or revise a shared document is at a ${blankBadge(57)}. But a curriculum that treats handwriting as obsolete may be throwing away a simple ${blankBadge(58)} for thought. The best classrooms are not those that ${blankBadge(59)} to old methods or chase every new device; they teach students to choose deliberately. In that sense, the revival of handwriting is less a reactionary move than a reminder that learning is not always ${blankBadge(60)} by speed.</p>
+        </article>
+        <p class="text-xs text-slate-500">💡 Bấm trực tiếp vào bất kỳ ô trống <b>(41)–(60)</b> nào để nhảy tới câu hỏi tương ứng ở khung bên phải.</p>
+      </div>
+    `;
+  } else if (p === 'p3') {
+    html = `
+      <div class="space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 text-xs font-extrabold border border-indigo-200">
+          ✍️ PART 1C • OPEN CLOZE TEST (Questions 61–80 • ONE word per blank)
+        </div>
+
+        <article class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 leading-relaxed">
+          <h2 class="font-black text-lg text-[#0F3A7D]">Open Cloze 1 (Questions 61–70): Museums & History</h2>
+          <p>Every museum tells a story, but the most honest ones admit that their story could have been told otherwise. Objects rarely speak for ${blankBadge(61)}. They acquire meaning in relation ${blankBadge(62)} the labels, rooms and routes that surround them. A cracked bowl may be presented ${blankBadge(63)} evidence of hardship, ingenuity or trade, ${blankBadge(64)} on the questions curators ask. This does not make museums unreliable; on the ${blankBadge(65)}, it makes their responsibility clearer. Visitors need to know not only what is on ${blankBadge(66)} but also what has been left out. In recent years, many museums have begun to invite communities ${blankBadge(67)} histories were once treated as marginal to help decide how collections should be interpreted. Such collaboration is not always easy. There are arguments over ownership, over painful memories, and over ${blankBadge(68)} a national institution can ever speak for those it once ignored. Still, the attempt matters. A museum that refuses to revise its story ${blankBadge(69)} turning heritage into decoration. A museum that listens, by contrast, allows the past to remain alive enough to challenge the present. It asks visitors to see history not as a set of facts over and done with, but as a conversation in which they too have a ${blankBadge(70)}.</p>
+        </article>
+
+        <article class="p-5 rounded-2xl bg-indigo-50/40 border border-indigo-200 space-y-3 leading-relaxed">
+          <h2 class="font-black text-lg text-indigo-950">Open Cloze 2 (Questions 71–80): AI Slop & Children's Media</h2>
+          <p>The latest AI slop to take the internet by ${blankBadge(71)} features anthropomorphic fruit, specifically TikTok-based soap ${blankBadge(72)} videos channeling fruit and their love lives. Created with minimal human input, this low-quality, AI-generated content is as easy to absorb as it is to churn out. While specifics may ${blankBadge(73)}, the majority of these clips are telenovela or reality TV-styled, featuring cartoony humanoid fruits with strangely mature ${blankBadge(74)} matter. For instance, viewers might watch a weeping strawberry discover her partner cheating ${blankBadge(75)} her, or two coconuts struggling to feed their children.</p>
+          <p>While to adults, the propagation of these fruit videos feels ridiculous on the ${blankBadge(76)}, there is an insidious underbelly, namely the exploitation of children's media and its subsequent ${blankBadge(77)} on younger audiences. With bright colors and speedy pacing, these videos mimic the style ${blankBadge(78)} marketed at children, such as by Cocomelon, albeit with wildly inappropriate themes. While it is true that children consuming age-inappropriate media is not new, AI has accelerated the output rate, ${blankBadge(79)} multiplies exposure frequency and normalizes such content. Frankly, tech corporations, specifically AI companies, ought to be ${blankBadge(80)} accountable for this rampant, uncontrolled spread of harmful AI slop.</p>
+        </article>
+      </div>
+    `;
+  } else if (p === 'p4') {
+    html = `
+      <div class="space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-blue-50 text-[#0F3A7D] text-xs font-extrabold border border-blue-200">
+          📖 PART 2A • READING PASSAGE 1 (Questions 81–88 • 0.80 pt)
+        </div>
+        <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3.5 leading-relaxed">
+          <h2 class="font-black text-xl text-slate-900">A librarian reflects on the value of libraries</h2>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P1]</span>Unlike many librarians who always dreamed of standing behind a counter and stamping books, I came to the profession by accident. When I left university with a humanities degree in the 1970s, I had no clue about what I wanted to do with my state-funded higher education. I applied for a job as a gas meter reader which seemed suitable for a working-class lad from a council estate, but at the interview I was told that I was over-qualified and so I became a library assistant instead. ${evSpan('ev_81', "I quickly discovered that there wasn't much to the library lark, and if I wanted to get on I would have to become a fully qualified librarian.")}</p>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P2]</span>Armed with my diploma and a burning social conscience, ${evSpan('ev_82', 'I set out to change the world of public libraries. Nearly 40 years on I have made the smallest of dents in its battleship armour.')} But on the way I have met some amazing people. My bosses have mostly been of the keep-your-head-down-and-don't-rock-the-boat variety. Colleagues have ranged from shrinking violets to strident activists who share my passion. And the customers — whom we endearingly call borrowers, like those little people who live under the floor — have come from every walk of life. Public libraries seem to attract more than their fair share of what might be called “characters”.</p>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P3]</span>There is never a dull moment in the life of a public library. We open our doors and anyone can come in, so we never know quite what to expect and every day is very different. One of the most extraordinary things that has happened to me at work was when I was asked to search my central London library for bombs during a terror alert. I had contacted the police when I received a bomb threat but, as they pointed out, “you know what the library looks like, so please have a walk around to see if anything is out of place”. Fortunately, it was a false alarm and there were no incendiary devices hidden in the card catalogue. ${evSpan('ev_83', 'Some of the funniest things that have happened to me at work include the discovery of a piece of streaky bacon stuck between the pages of a detective novel. I pictured the borrower, reading his book at the breakfast table before rushing off to work, and reaching out for whatever was at hand to mark his page.')}</p>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P4]</span>I love my job so much that work-life balance has never been an issue. Plus, I am very happy to take my work home with me because I never leave the library without a big stack of books, CDs and DVDs. The only regret I have about my long career in public libraries is that I have not been able to convince more librarians that ${evSpan('ev_84', 'they should be less book-focused and more people-focused; that they should look outward to the community rather than inward to the library; that they should get rid of desks and counters and do more active roving inside the library and outside in the community; that they should put less emphasis on the excellence of the collection and more on providing books that people actually want to read; and, most important of all, that libraries should be community-led and based on the needs of the public they serve.')}</p>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P5]</span>What I dislike most about the profession is its insistence on standards of excellence and a rule-bound culture which tends to exclude those for whom public libraries were founded in the first place — the deserving poor and, indeed, the undeserving poor as well. For it is a fact that libraries are used most by those who need them the least (the middle class) and used the least by those who need them the most (the working class).</p>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P6]</span>${evSpan('ev_85', 'The job has, regrettably, not changed much from when I started out.')} Libraries have been modernised through technology but their underlying strategies, structures, systems and culture remain the same. We have a plethora of rules and regulations, and the part of my job I dread the most is having to ban someone from the library, because usually they come from the section of society that needs libraries the most. But this is more than balanced out by the many pleasures of the job, which include helping borrowers to improve the quality of their lives and meet their needs — whether that is for books and information, or helping them to find a job or a roof over their head.</p>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P7]</span>Librarians are ${evSpan('ev_86', '<b><u>chronically</u></b>')} underpaid but we don't do the job just for the money. ${evSpan('ev_88', '<b>[I]</b>')} More money is always good, but what we really want is recognition from politicians that we are the fourth emergency service. <b>[II]</b> Proving this is difficult, but we are already starting to see what happens when public libraries are closed down. <b>[III]</b> ${evSpan('ev_87', 'Library closures are low-hanging fruit but the tiny amounts that this saves from the public purse is more than outweighed by the costs of increased crime, and worsening health and education outcomes.')} <b>[IV]</b> While we cannot demonstrate a direct link, every librarian knows that we are an important ingredient of the glue that sticks communities together.</p>
+        </article>
+        <p class="text-xs text-slate-500">💡 Bấm nút <b>🔍 Soi dẫn chứng bên trái</b> trong khung giải thích để tự động tô vàng đúng câu chứa đáp án.</p>
+      </div>
+    `;
+  } else if (p === 'p5') {
+    const removedParas = [
+      ['A', 'As I pointed out in the book <i>Good News for a Change: Hope for a Troubled Planet</i>, by selective logging at or below the growth rate of the trees in a forest, trees can be profitably “harvested” indefinitely instead of once every hundred years or more. Nor is the diversity that is the key to resilience and regeneration sacrificed when trees are selectively removed.'],
+      ['B', 'Recent studies on urban forestry indicate that compared to natural wild areas, isolated city parks do not offer the same microclimate stability. There, only invasive species and drought-tolerant shrub species thrive rather than native canopy trees. Because of this, urban planners cannot rely solely on localized tree-planting initiatives to emulate the effects of natural forests.'],
+      ['C', 'The soil is a living organism made up of tens of thousands of species of microorganisms—viruses, bacteria, fungi, protozoa—and larger nematodes, worms, insects, and mites. Plants and animals blanket the forest floor, lichens and mosses coat rocks and decaying wood, snags and fallen logs provide nutrition and protection for countless organisms.'],
+      ['D', '“You see that tree over there?” he shouted, pointing to a giant that was probably many centuries old. Without waiting for my response, he continued, “It doesn\'t have any value until it\'s cut down.” I was dumbstruck by the statement, giving him the opening to carry on.'],
+      ['E', 'Foresters rationalize these practices as “proper silvicultural management,” as if they know what it is that creates the original forest that was cut down. Of course, they have no idea. They lack both a proper inventory of all the constituent species that make up the forest and a blueprint that explains how all of the components are interconnected.'],
+      ['F', 'What had made me speechless was the realization that he was right. In the value system inherent in the form of economics our society has embraced, only when money is exchanged for goods and services is the transaction recognized as having economic worth.'],
+      ['G', 'Likewise, the roots of the tree cling to soil even under the hardest of rains, thereby inhibiting erosion while siphoning vast quantities of water up into the canopy, where it is released through transpiration, hence ameliorating weather. From roots to tips of branches, the tree offers a habitat for countless forms of life, from lichens and fungi to insects, birds, and mammals.'],
+      ['H', 'What foresters refer to as a “second-growth forest” is not a forest at all but a tree plantation—an attempt to grow trees like a crop of tomato or corn plants. But of course, such a “managed forest,” or “fiber farm,” no longer has the resilience, regenerative capacity, or self-protective devices of a natural forest.'],
+      ['I', 'Consequently, while carbon offset credits offer a lucrative alternative for developing nations to preserve forest areas, local enforcement often fails to prevent illegal logging operations along unmarked borders. This instability makes it difficult for conservation groups to project the long-term financial viability of these corporate partnerships.']
+    ];
+    html = `
+      <div class="space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 text-xs font-extrabold border border-emerald-200">
+          🌲 PART 2B • GAPPED TEXT (Questions 89–95 • Choose from A–I, 2 extra)
+        </div>
+        <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3 leading-relaxed">
+          <h2 class="font-black text-xl text-slate-900">The True Price of a Tree</h2>
+          <p class="text-xs font-bold text-slate-500 italic">By David Suzuki</p>
+          <p>We were standing in an ancient forest that was threatened with clear-cut logging. He was the CEO of the company that had been allotted the tree farm license that enabled him to drive a road into the valley and begin the industrial extraction of the trees that would destroy what took millennia to evolve. We had engaged in an animated argument about the fate of that forest while standing face to face less than half a meter apart.</p>
+          <div class="py-1">${blankBadge(89)}</div>
+          <p>“Unless, of course, you tree huggers decide you'll pay money to save it so you can enjoy it. Think your cronies can raise enough money to save the entire forest? Logging is what keeps the economy of this province growing and makes it possible for you preservationists to wear clothes, drive cars, and watch TV.”</p>
+          <div class="py-1">${blankBadge(90)}</div>
+          <p>But the perspective through which I viewed the forest—of which that tree was a part—was radically different. That one tree was a tiny part of a community of organisms thousands of years in the making. That community is made up of trees (“merchantable timber,” or “fiber,” in the jargon of the industry) that are a tiny minority of the lifeforms that comprise the forest.</p>
+          <div class="py-1">${blankBadge(91)}</div>
+          <p>This is the community that we recognize as a forest, complex and interlinked beyond comprehension and all held together by the air, water, and sunlight that suffuse them.</p>
+          <div class="py-1">${blankBadge(92)}</div>
+          <p>Consequently, companies require geneticists to breed fast-growing strains of commercially valuable trees, tree planters, herbicides to clear out “weed” (i.e., commercially worthless) species, insecticides to eliminate pests, fertilizers to restore nutrition to the soil, and firefighters. Large clear-cuts and the use of heavy machinery expose soil flora and fauna to sunlight, wind, and air. This alters water retention in the streams and rivers that are the lifeblood of the forest, radically transforming the remaining species mix.</p>
+          <div class="py-1">${blankBadge(93)}</div>
+          <p>The entire forest is like the goose that laid golden eggs in the children's fable; as long as the goose is fat and healthy, it will yield golden eggs indefinitely. In the short-term perspective of global economics, as in the children's story, forestry companies attempt to gather all of the eggs at once by killing the goose.</p>
+          <div class="py-1">${blankBadge(94)}</div>
+          <p>Returning to the CEO's statement that the tree only acquires value when it enters our economy by generating revenue, consider what the tree does before humans define its value. Hundreds of years old, that tree has absorbed carbon dioxide (a greenhouse gas) from the air, thereby playing a part in life's climate engine, and releases oxygen as a byproduct of photosynthesis—not a bad byproduct for all animals like us that are completely dependent on that oxygen for survival.</p>
+          <div class="py-1">${blankBadge(95)}</div>
+          <p>All of these natural services performed by that single standing tree affect human health and survival, yet they are entirely ignored by our economy. It's long past time when we started lifting our horizons and values beyond the extremely limited perspective of conventional economics.</p>
+        </article>
+
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="font-extrabold text-sm text-[#0F3A7D]">📄 Danh sách các đoạn văn bị lược bỏ (A – I • Thừa 2 đoạn)</div>
+          ${removedParas.map(([letter, txt]) => `
+            <div class="p-3 rounded-xl bg-white border border-slate-200 text-sm leading-relaxed">
+              <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-[#0F3A7D] text-white font-extrabold text-xs mr-2">${letter}</span>
+              <span>${txt}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  } else if (p === 'p6') {
+    html = `
+      <div class="space-y-5">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-50 text-purple-800 text-xs font-extrabold border border-purple-200">
+          🌍 PART 2C • READING PASSAGE 3 (Questions 96–105)
+        </div>
+        <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3.5 leading-relaxed">
+          <h2 class="font-black text-xl text-slate-900">Language and Culture</h2>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P1]</span>British anthropologist Sir Edward Burnett Tylor espoused the classic definition of culture in 1871, describing it as “that complex whole which includes knowledge, belief, arts, morals, law, custom, and any other capabilities and habits acquired by man as a member of society.” ${evSpan('ev_96', 'Culture is learned; it is not something that is biologically determined.')} ${evSpan('ev_101', 'This is in contrast to our <b>innate ability</b> to acquire language.')} Regardless, the particular language an individual first learns — their “mother tongue” — can “only be acquired by man as a member of society.” Language, therefore, is a part of one's culture, but at the same time, language is used to transmit that culture, to teach that culture. In fact, culture and language are interdependent. No type of human society can be maintained if its members do not share a common language. Moreover, language, the most common way people communicate, could not have developed outside a social setting.</p>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P2]</span>Language both expresses culture and reflects culture. Some linguists and anthropologists argue that different languages produce different ways of thinking. Cultures organize and view the world in diverse ways, and their languages support these differences through grammar and vocabulary. By studying lexical classification in various languages, scientists have been able to show that speakers of different languages perceive and distinguish things differently. ${evSpan('ev_97', 'The Nuer people of Sudan, for instance, traditionally were cattle herders, and their entire lifestyle centered on cattle, so their language has dozens of words for cattle.')} Another cultural-dependent concept is time. English speakers divide time into past, present and future, and English grammar has tenses to reflect this view of time. ${evSpan('ev_98', 'On the other hand, the Hopi, a Native American tribe of the Southwest United States, only make a distinction between events that have existed or exist (English past and present) and those that do not exist or do not yet exist (English future, including the subjunctive case used for possibility). Their language does not differentiate between present and past.')} ${evSpan('ev_102', 'Similarly, the complexity of vocabulary in a language to describe family relationships varies depending on the role of <b>kinship</b> in that culture.')} Color terminology also varies widely by language. Those that involved in areas with a history of using dyes and artificial coloring have the broadest range of color vocabulary.</p>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P3]</span>Living languages, of course, undergo constant but often gradual transformation, ${evSpan('ev_103', 'as new words and expressions are added to the <b>lexicon</b> and meanings of words are altered.')} Different cultures can speak the same basic language, but it will have variations reflecting those different cultures. For instance, Koreans share a common language, but after six decades of being separated by a tightly sealed border, the cultures of North and South Korea have diverged along with the Korean language. ${evSpan('ev_99', "If a South Korean asks a North Korean how they are doing, the North Korean would likely reply “ilupsopaeda”, an expression that literally means “not much,” which has a sense similar to “I'm fine, thanks.” Yet, that same expression would mean “Mind your own business!” to the South Korean.")} Both North and South Korean use the word “mije,” but in the North it means “American imperialist,” while in the South it means, “Made in the USA.”</p>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P4]</span>Within a culture, language can also play an important role in differentiating occupational groups and social status. ${evSpan('ev_104', 'Many groups have their own “<b>focal vocabulary</b>,” that is, a specialized set of terms that are important to them and what they do.')} ${evSpan('ev_100', 'On a Hollywood film set, when the gaffer, head electrician, yells to the crew to “Kill the baby!” he is not talking about child murder. He is instructing the electricians to turn off a small light.')} Moreover, people who want to improve their social status will try to adopt the habits, attitudes, and behavioural traits of the group to which they aspire. ${evSpan('ev_105', 'In terms of language, this includes trying to shift how they speak by taking on the <b>speech patterns</b> and vocabulary associated in their culture with the higher social status.')}</p>
+          <p><span class="text-xs font-extrabold text-slate-400 mr-1">[P5]</span>In any culture, language is more than just a means of conveying information. Significant aspects of a culture are embedded in the structure of its language, in its vocabulary, grammar, and usage. The distinctions a language makes between genders, how it refers to time and space, and the different ways language conveys rank, respect, and love are all related to the culture in which it is used.</p>
+        </article>
+
+        <div class="p-4 rounded-2xl bg-purple-50/50 border border-purple-200 space-y-2 leading-relaxed">
+          <div class="font-extrabold text-sm text-purple-900">📝 Summary Completion (Q101–105 • NO MORE THAN TWO WORDS)</div>
+          <p class="text-sm text-slate-800">Although humans possess the ${blankBadge(101)} to learn languages, they cannot effectively do so without belonging to a shared culture. In a similar fashion, cultures can hardly exist without a shared language between its members. This interdependence is demonstrated in multiple aspects. Firstly, vocabulary and grammar reflect the importance and perception of various domains in a culture. For example, cultures that highly regard ${blankBadge(102)} might have a richer vocabulary to denote relationships. Secondly, the ${blankBadge(103)} of any language constantly receives new additions as well as alterations to current words, a process which is tied to historical developments of the culture. Finally, within a society, language can be used to signify social group. This is illustrated by the ${blankBadge(104)} employed only in certain professions with very different meanings from their literal counterparts, while the words and ${blankBadge(105)} of desirable social groups are often copied by people who wish to be part of those groups.</p>
+        </div>
+      </div>
+    `;
+  } else if (p === 'p7') {
+    html = `
+      <div class="space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-50 text-teal-800 text-xs font-extrabold border border-teal-200">
+          🔤 PART 3A • WORD FORMATION (Questions 106–115 • ONE word per space)
+        </div>
+        <article class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs space-y-3.5 leading-relaxed">
+          <h2 class="font-black text-lg text-[#0F3A7D]">Modern Vegetarianism</h2>
+          <p>Even in today's ecologically aware world, a declaration of vegetarianism is often met with expressions of incredulity, cynical smirks, and suspicion. While such intolerant attitudes might have been understandable in the previous century—when vegetarianism was a novel ideology closely linked to the youth ${blankBadge(106, 'CULTURE')} known for challenging social conventions—they are outdated today. Currently, vegetarians span all walks of life, far ${blankBadge(107, 'NUMBER')} the old “tree-hugging” stereotypes. As information becomes more accessible, more people are consciously adopting a ${blankBadge(108, 'MEAT')} diet for a host of different compelling reasons.</p>
+          <p>In a health-obsessed society, eliminating meat is increasingly common among those looking to avoid its links to chronic ${blankBadge(109, 'AIL')} like heart disease and arthritis. Furthermore, many are ${blankBadge(110, 'JUST')} concerned about the accumulation of chemical treatments and steroids used in intensive industrial farming to make it most ${blankBadge(111, 'PROFIT')}. Calves and lambs grow at prodigious rates thanks to various treatments, administered both orally and intramuscularly. Studies indicate these substances, which travel up the food chain into human consumers, may trigger serious hormonal ${blankBadge(112, 'BALANCE')} and behavioral disorders. Concurrently, ${blankBadge(113, 'HIGH')} awareness of modern agricultural methods has also led to humanitarian concerns. Many choose to boycott meat because they cannot condone the systemic suffering inflicted upon ${blankBadge(114, 'LIVE')} such as the severe ${blankBadge(115, 'CONFINE')} of calves to produce veal or the manipulation of avian ovulation cycles through artificial light to induce egg production. Ultimately, modern vegetarians are not setting themselves up as moral ideals. A vegetarian isn't necessarily a crank, an eccentric, a subversive. A vegetarian is someone who doesn't eat meat.</p>
+        </article>
+      </div>
+    `;
+  } else if (p === 'p8') {
+    const lines = [
+      [1, 'It is traditionally <span class="px-1 rounded bg-slate-200 line-through text-slate-600">belief</span> <span class="px-1 rounded bg-emerald-100 text-emerald-800 font-bold">believed (Ví dụ)</span> that paper was invented in China during the Eastern Han'],
+      [2, `Dynasty. There, a resourceful court official ${evSpan('ev_116', 'with the name of')} Ts'ai Lun first developed a`],
+      [3, 'material that was similar to the paper we use today. Although the factual details of his'],
+      [4, 'story have remained unknown, it is thought that his original ingredients included bits of'],
+      [5, `tree bark, old rags, and fishing nets. The legends ${evSpan('ev_117', 'surrounded this invention')} speak of the`],
+      [6, "inspiration, which Ts'ai Lun apparently drew from watching paper wasps construct thin-"],
+      [7, 'shelled nests from tiny pieces of wood fibre. Centuries later, the first industrial machine'],
+      [8, `for manufacturing paper in ${evSpan('ev_118', 'a continuing roll')} was perfected in France in 1799. Since then,`],
+      [9, 'the world has enjoyed an uninterrupted supply of the material. The wide variety of paper'],
+      [10, `options today, ${evSpan('ev_119', 'ranging from fine white sheets and tough brown wrapping paper')}, wouldn't`],
+      [11, `exist without these monumental advancements ${evSpan('ev_120', 'centuries before')}.`]
+    ];
+    html = `
+      <div class="space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-rose-50 text-rose-800 text-xs font-extrabold border border-rose-200">
+          🔎 PART 3B • ERROR CORRECTION (Questions 116–120 • 5 errors)
+        </div>
+        <div class="p-4 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-950">
+          <b>Hướng dẫn:</b> Tìm <b>5 lỗi sai</b> còn lại trong đoạn văn 11 dòng bên dưới (ngoài Ví dụ ở Dòng 1: <code>belief → believed</code>). Nhập <b>Số dòng</b>, <b>Từ sai</b> và <b>Từ sửa đúng</b> ở khung bên phải.
+        </div>
+        <div class="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
+          <table class="w-full text-sm border-collapse">
+            <tbody>
+              ${lines.map(([ln, txt]) => `
+                <tr class="border-b border-slate-100 last:border-b-0">
+                  <td class="w-10 text-center font-extrabold text-xs text-slate-400 bg-slate-50 border-r border-slate-200 py-2.5 select-none">${ln}</td>
+                  <td class="px-3.5 py-2.5 leading-relaxed text-slate-800">${txt}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  } else if (p === 'p9') {
+    html = `
+      <div class="space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 text-sky-900 text-xs font-extrabold border border-sky-200">
+          ✍️ PART 3C • SENTENCE TRANSFORMATION (Questions 121–130)
+        </div>
+        <h2 class="font-extrabold text-xl text-slate-900">Quy Tắc & Bảng Idioms Trọng Tâm (3–8 từ)</h2>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm space-y-1.5 text-slate-700">
+          <div><b>Yêu cầu:</b> Viết <b>chỉ phần còn thiếu</b> gồm <b>3 đến 8 từ</b>, giữ nguyên dạng của từ in hoa trong ngoặc.</div>
+          <div><b>Ví dụ:</b> <i>Do you mind if I watch you while you paint? (OBJECTION)</i> → Do you <code>have any objection to my watching</code> you while you paint?</div>
+        </div>
+        <div class="p-4 rounded-xl bg-blue-50/70 border border-blue-200 space-y-2 text-xs sm:text-sm">
+          <div class="font-extrabold text-[#0F3A7D]">🎯 10 Cấu trúc & Thành ngữ chìa khóa (Q121–130)</div>
+          <ul class="list-disc pl-5 space-y-1.5 text-slate-700">
+            <li><b>Q121:</b> <code>make an example of sb</code> (trừng phạt làm gương)</li>
+            <li><b>Q122:</b> <code>Such + be + N + that...</code> + <code>go out like a light</code> (ngủ thiếp ngay)</li>
+            <li><b>Q123:</b> <code>be under the impression that...</code> + <code>be acquainted</code></li>
+            <li><b>Q124:</b> <code>It never crossed sb's mind to V</code> + <code>cover medical bills</code></li>
+            <li><b>Q125:</b> <code>Having been V3...</code> + <code>be dead in the water</code> (chết yểu)</li>
+            <li><b>Q126:</b> <code>rebel against sb</code> + <code>be par for the course</code> (chuyện thường tình)</li>
+            <li><b>Q127:</b> <code>run (a)foul of the rules</code> + <code>earn sb a one-week suspension</code></li>
+            <li><b>Q128:</b> <code>Little headway has been made in/with/on...</code></li>
+            <li><b>Q129:</b> <code>Much to sb's dismay</code> + <code>foot the bill for sth</code></li>
+            <li><b>Q130:</b> <code>change beyond (all) recognition</code> + <code>due to</code></li>
+          </ul>
+        </div>
+      </div>
+    `;
+  }
+  left.innerHTML = html;
+}
+
+/* =========================================================
+   6. RIGHT PANE RENDERER (QUESTIONS & DETAILED EXPLANATIONS)
+   ========================================================= */
+function renderRightPane() {
+  const right = document.getElementById('paneRight');
+  const partMeta = PARTS.find(x => x.id === State.partId);
+  let qs = QUESTIONS.filter(q => q.part === State.partId);
+
+  if (State.partId === 'p1' && State.p1Filter !== 'all') {
+    qs = qs.filter(q => {
+      const rec = State.answers[q.num];
+      if (State.p1Filter === 'todo') return !rec;
+      if (State.p1Filter === 'wrong') return rec && !rec.isCorrect;
+      if (State.p1Filter === 'flag') return !!State.flags[q.num];
+      return true;
+    });
+  }
+
+  const cardsHTML = qs.length ? qs.map(q => {
+    const rec = State.answers[q.num];
+    const fb = isFeedbackVisible(q.num);
+    const flagged = !!State.flags[q.num];
+
+    let badge = '';
+    if (fb) {
+      if (rec && rec.isCorrect) {
+        badge = '<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold">✓ Đúng</span>';
+      } else if (!rec) {
+        badge = State.showAllKeys && !State.submitted
+          ? '<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold">👁 Đáp án</span>'
+          : '<span class="px-2.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[11px] font-extrabold">○ Chưa làm</span>';
+      } else {
+        badge = '<span class="px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 text-[11px] font-extrabold">✗ Chưa đúng</span>';
+      }
+    } else if (rec) {
+      badge = '<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800 text-[11px] font-extrabold">Đã chọn</span>';
+    }
+
+    let controlHTML = '';
+    if (q.type === 'mcq') {
+      const isCompact = q.part === 'p5' || q.options.every(o => o.length <= 12);
+      const gridCls = isCompact ? 'grid grid-cols-3 sm:grid-cols-5 gap-2 mt-3' : 'space-y-2 mt-3';
+      controlHTML = `<div class="${gridCls}">
+        ${q.options.map(opt => {
+          let cls = 'opt-card';
+          if (fb) {
+            if (opt === q.answer) cls += ' correct';
+            else if (rec && rec.val === opt && !rec.isCorrect) cls += ' wrong';
+          } else if (rec && rec.val === opt) {
+            cls += ' selected';
+          }
+          const safeOpt = opt.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+          return `
+            <button type="button" onclick="chooseMCQ(${q.num}, '${safeOpt}')" class="${cls} w-full ${isCompact ? 'justify-center text-center px-2 py-2' : 'text-left px-3.5 py-2.5 justify-between'} rounded-xl text-sm font-medium flex items-center gap-2">
+              <span>${opt}</span>
+              ${!isCompact && fb && opt === q.answer ? '<span class="font-extrabold text-emerald-700 shrink-0 text-xs">✓ Đáp án</span>' : ''}
+              ${!isCompact && fb && rec && rec.val === opt && !rec.isCorrect ? '<span class="font-extrabold text-rose-700 shrink-0 text-xs">✗ Bạn chọn</span>' : ''}
+            </button>
+          `;
+        }).join('')}
+      </div>`;
+    } else if (q.type === 'error') {
+      const lVal = rec && !rec.revealed ? (rec.line || '').replace(/"/g, '&quot;') : '';
+      const wVal = rec && !rec.revealed ? (rec.errorWord || '').replace(/"/g, '&quot;') : '';
+      const cVal = rec && !rec.revealed ? (rec.correction || '').replace(/"/g, '&quot;') : '';
+      const border = fb ? (rec?.isCorrect ? 'border-emerald-500 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40') : 'border-slate-300 bg-white';
+      controlHTML = `
+        <div class="mt-3 grid grid-cols-12 gap-2 items-center">
+          <input id="err_line_${q.num}" type="text" value="${lVal}" placeholder="Dòng"
+            onkeydown="if(event.key==='Enter'){checkErrorItem(${q.num})}"
+            class="col-span-3 sm:col-span-2 px-2.5 py-2 rounded-xl border-2 ${border} text-sm font-semibold text-center focus:outline-none focus:border-[#1A56B0]" />
+          <input id="err_word_${q.num}" type="text" value="${wVal}" placeholder="Từ sai"
+            onkeydown="if(event.key==='Enter'){checkErrorItem(${q.num})}"
+            class="col-span-4 sm:col-span-3 px-2.5 py-2 rounded-xl border-2 ${border} text-sm font-semibold focus:outline-none focus:border-[#1A56B0]" />
+          <input id="err_corr_${q.num}" type="text" value="${cVal}" placeholder="Sửa thành..."
+            onkeydown="if(event.key==='Enter'){checkErrorItem(${q.num})}"
+            class="col-span-5 sm:col-span-4 px-2.5 py-2 rounded-xl border-2 ${border} text-sm font-semibold focus:outline-none focus:border-[#1A56B0]" />
+          <div class="col-span-12 sm:col-span-3 flex gap-1.5">
+            <button type="button" onclick="checkErrorItem(${q.num})" class="flex-1 px-3 py-2 rounded-xl bg-[#1A56B0] hover:bg-[#14438A] text-white text-xs font-extrabold">
+              ${State.mode === 'exam' && !State.submitted ? 'Lưu' : 'Kiểm tra'}
+            </button>
+            ${State.mode === 'practice' ? `<button type="button" onclick="revealFill(${q.num})" class="px-2.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">KEY</button>` : ''}
+          </div>
+        </div>
+      `;
+    } else {
+      const val = rec && !rec.revealed ? rec.val.replace(/"/g, '&quot;') : '';
+      const border = fb ? (rec?.isCorrect ? 'border-emerald-500 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40') : 'border-slate-300 bg-white';
+      controlHTML = `
+        <div class="mt-3 flex flex-col sm:flex-row gap-2">
+          <input id="inp_${q.num}" type="text" value="${val}" placeholder="Nhập câu trả lời của bạn..."
+            onkeydown="if(event.key==='Enter'){checkFill(${q.num})}"
+            class="flex-1 px-3.5 py-2 rounded-xl border-2 ${border} text-sm font-semibold focus:outline-none focus:border-[#1A56B0]" />
+          <div class="flex gap-1.5">
+            <button type="button" onclick="checkFill(${q.num})" class="px-4 py-2 rounded-xl bg-[#1A56B0] hover:bg-[#14438A] text-white text-xs font-extrabold">
+              ${State.mode === 'exam' && !State.submitted ? 'Lưu' : 'Kiểm tra'}
+            </button>
+            ${State.mode === 'practice' ? `<button type="button" onclick="revealFill(${q.num})" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">KEY</button>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    let explainHTML = '';
+    if (fb) {
+      const keyLabel = q.type === 'mcq' ? q.answer : q.displayAnswer;
+      explainHTML = `
+        <div class="mt-3 p-3.5 rounded-xl border ${rec?.isCorrect ? 'bg-emerald-50/70 border-emerald-200 text-emerald-950' : 'bg-amber-50/80 border-amber-200 text-slate-800'} text-xs sm:text-sm leading-relaxed space-y-2">
+          <div class="font-extrabold text-slate-900">🔑 KEY chuẩn: <span class="px-2 py-0.5 rounded bg-white border border-slate-300 text-[#0F3A7D]">${keyLabel}</span></div>
+          <div>${q.explain}</div>
+          ${q.ev ? `<button type="button" onclick="highlightEvidence('${q.ev}')" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0F3A7D] hover:bg-[#1A56B0] text-white text-xs font-bold">🔍 Soi dẫn chứng bên trái</button>` : ''}
+        </div>
+      `;
+    }
+
+    return `
+      <div id="qcard_${q.num}" class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="shrink-0 min-w-7 h-7 px-1.5 rounded-lg bg-[#0F3A7D] text-white font-extrabold text-xs flex items-center justify-center mt-0.5">${q.num}</span>
+            <div class="text-sm font-semibold text-slate-900 leading-relaxed">${q.prompt}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            ${badge}
+            <button type="button" onclick="toggleFlag(${q.num})" class="px-2 py-1 rounded-lg text-xs font-bold border ${flagged ? 'bg-amber-100 border-amber-400 text-amber-900' : 'bg-slate-50 border-slate-200 text-slate-500 hover:text-amber-700'}" title="Đánh dấu xem lại (Flag)">
+              🚩
+            </button>
+          </div>
+        </div>
+        ${controlHTML}
+        ${explainHTML}
+      </div>
+    `;
+  }).join('') : `<div class="p-8 rounded-2xl bg-white border border-slate-200 text-center text-sm text-slate-500 font-semibold">Không có câu hỏi nào khớp bộ lọc hiện tại.</div>`;
+
+  const allPartQs = QUESTIONS.filter(q => q.part === State.partId);
+  right.innerHTML = `
+    <div class="space-y-4 pb-8">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="font-extrabold text-base text-[#0F3A7D]">${partMeta.title}</h3>
+        <span class="text-xs font-bold text-slate-500 shrink-0">${allPartQs.filter(q => State.answers[q.num]).length}/${allPartQs.length} câu đã làm</span>
+      </div>
+      ${cardsHTML}
+    </div>
+  `;
+}
+
+/* =========================================================
+   7. HEADER, PART TABS, SCORE BANNER & PALETTE
+   ========================================================= */
+function renderChrome() {
+  const exBtn = document.getElementById('modeExamBtn');
+  const prBtn = document.getElementById('modePracticeBtn');
+  exBtn.className = `px-2.5 py-1 rounded-md transition ${State.mode === 'exam' ? 'bg-white text-[#0F3A7D]' : 'text-blue-100 hover:text-white'}`;
+  prBtn.className = `px-2.5 py-1 rounded-md transition ${State.mode === 'practice' ? 'bg-white text-[#0F3A7D]' : 'text-blue-100 hover:text-white'}`;
+
+  const keyBtn = document.getElementById('showAllKeyBtn');
+  const keyTxt = document.getElementById('showAllKeyText');
+  keyBtn.className = `px-2.5 py-1.5 rounded-lg text-xs font-extrabold shadow-xs transition flex items-center gap-1 ${State.showAllKeys ? 'bg-emerald-600 text-white ring-2 ring-emerald-200' : 'bg-emerald-500 hover:bg-emerald-600 text-white'}`;
+  keyTxt.textContent = State.showAllKeys ? 'Đang mở 130 KEY' : 'Full Đáp án';
+
+  const accLbl = document.getElementById('accountLabel');
+  if (accLbl) accLbl.textContent = State.currentUser ? State.currentUser.name : 'Đăng nhập';
+
+  document.getElementById('soundIcon').textContent = State.soundEnabled ? '🔔' : '🔕';
+  document.getElementById('soundText').textContent = State.soundEnabled ? 'Ting Ting' : 'Tắt âm';
+
+  const sc = document.getElementById('splitContainer');
+  sc.classList.remove('font-scale-sm', 'font-scale-md', 'font-scale-lg');
+  sc.classList.add('font-scale-' + State.fontScale);
+
+  const m = String(Math.floor(State.timerSec / 60)).padStart(2, '0');
+  const s = String(State.timerSec % 60).padStart(2, '0');
+  document.getElementById('timerText').textContent = `${m}:${s}`;
+  document.getElementById('timerToggleBtn').textContent = State.timerRunning ? '⏸' : '▶';
+  const tb = document.getElementById('timerBox');
+  if (State.timerSec <= 600) tb.classList.add('text-rose-700', 'bg-rose-100');
+  else tb.classList.remove('text-rose-700', 'bg-rose-100');
+
+  const tabsWrap = document.getElementById('partTabs');
+  tabsWrap.innerHTML = PARTS.map(pt => {
+    const active = State.partId === pt.id;
+    const qs = QUESTIONS.filter(q => q.part === pt.id);
+    const done = qs.filter(q => State.answers[q.num]).length;
+    return `
+      <button data-part-tab="${pt.id}" onclick="switchPart('${pt.id}')" class="shrink-0 px-2 py-1 rounded-lg text-[11.5px] font-bold transition border ${active ? 'bg-[#0F3A7D] text-white border-[#0F3A7D] shadow-xs' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-blue-50'}" title="${pt.title}">
+        ${pt.short} <span class="${active ? 'text-blue-200' : 'text-slate-400'}">(${done}/${qs.length})</span>
+      </button>
+    `;
+  }).join('');
+  const activeTabEl = tabsWrap.querySelector(`[data-part-tab="${State.partId}"]`);
+  if (activeTabEl) activeTabEl.scrollIntoView({ behavior: 'smooth', inline: 'nearest', block: 'nearest' });
+
+  const totalAns = Object.keys(State.answers).length;
+  const totalRight = Object.values(State.answers).filter(x => x.isCorrect).length;
+  const score10 = ((totalRight / TOTAL_Q) * 10).toFixed(2);
+  const showScore = State.mode === 'practice' || State.submitted;
+  document.getElementById('headerStats').innerHTML = `
+    <span>Đã làm: <b class="text-[#0F3A7D]">${totalAns}/${TOTAL_Q}</b></span>
+    ${showScore ? `<span>Đúng: <b class="text-emerald-700">${totalRight}/${TOTAL_Q}</b> (${score10}đ)</span>` : ''}
+  `;
+
+  const banner = document.getElementById('scoreBanner');
+  if (State.submitted) {
+    banner.classList.remove('hidden');
+    const breakdown = PARTS.map(pt => {
+      const qs = QUESTIONS.filter(q => q.part === pt.id);
+      const ok = qs.filter(q => State.answers[q.num]?.isCorrect).length;
+      return `<button onclick="switchPart('${pt.id}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:border-[#1A56B0]">${pt.short.split(':')[0]}: <span class="${ok === qs.length ? 'text-emerald-700' : 'text-[#0F3A7D]'}">${ok}/${qs.length}</span></button>`;
+    }).join('');
+    banner.innerHTML = `
+      <div class="flex flex-wrap items-center justify-between gap-2.5">
+        <div class="flex items-center gap-3">
+          <div class="px-3.5 py-1.5 rounded-xl bg-[#0F3A7D] text-white font-black text-sm sm:text-base">🏆 ${score10} / 10 điểm</div>
+          <div class="text-xs sm:text-sm font-bold text-slate-800">Đúng <b>${totalRight}/${TOTAL_Q} câu</b> • Toàn bộ đáp án & giải thích chi tiết đã mở khóa!</div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">${breakdown}</div>
+      </div>
+    `;
+  } else {
+    banner.classList.add('hidden');
+  }
+
+  const scopeBtn = document.getElementById('paletteScopeBtn');
+  scopeBtn.textContent = State.paletteAll ? 'Cả 130 câu' : 'Phần này';
+  const palQs = State.paletteAll ? QUESTIONS : QUESTIONS.filter(q => q.part === State.partId);
+  document.getElementById('questionPalette').innerHTML = palQs.map(q => {
+    const rec = State.answers[q.num];
+    const fb = isFeedbackVisible(q.num);
+    let cls = 'q-dot';
+    if (fb && rec) cls += rec.isCorrect ? ' correct' : ' wrong';
+    else if (State.submitted && !rec) cls += ' wrong';
+    else if (rec) cls += ' answered';
+    if (State.flags[q.num]) cls += ' flagged';
+    return `<button onclick="jumpToQuestion(${q.num})" class="${cls}" title="Câu ${q.num}">${q.num}</button>`;
+  }).join('');
+
+  const idx = PARTS.findIndex(x => x.id === State.partId);
+  document.getElementById('prevPartBtn').disabled = idx <= 0;
+  document.getElementById('nextPartBtn').disabled = idx >= PARTS.length - 1;
+  document.getElementById('prevPartBtn').classList.toggle('opacity-40', idx <= 0);
+  document.getElementById('nextPartBtn').classList.toggle('opacity-40', idx >= PARTS.length - 1);
+}
+
+function renderAll() {
+  renderChrome();
+  renderLeftPane();
+  renderRightPane();
+}
+
+/* =========================================================
+   8. RESIZABLE SPLIT PANE & EVENT WIRING
+   ========================================================= */
+function startTimer() {
+  clearInterval(timerHandle);
+  State.timerRunning = true;
+  timerHandle = setInterval(() => {
+    if (State.timerSec > 0) {
+      State.timerSec--;
+      const m = String(Math.floor(State.timerSec / 60)).padStart(2, '0');
+      const s = String(State.timerSec % 60).padStart(2, '0');
+      const t = document.getElementById('timerText');
+      if (t) t.textContent = `${m}:${s}`;
+    } else {
+      clearInterval(timerHandle);
+      State.timerRunning = false;
+      finalizeExamSubmit();
+    }
+  }, 1000);
+}
+
+document.getElementById('modeExamBtn').addEventListener('click', () => {
+  State.mode = 'exam';
+  State.submitted = false;
+  State.showAllKeys = false;
+  startTimer();
+  SoundFX.click();
+  saveState();
+  renderAll();
+  showToast('⏱ Chế độ Thi VSTEP (120 phút): Làm hết 130 câu rồi bấm NỘP BÀI!', 'info');
+});
+
+document.getElementById('modePracticeBtn').addEventListener('click', () => {
+  State.mode = 'practice';
+  clearInterval(timerHandle);
+  State.timerRunning = false;
+  SoundFX.click();
+  saveState();
+  renderAll();
+  showToast('✨ Chế độ Luyện tập: Ting Ting & Giải thích chi tiết ngay lập tức!', 'ok');
+});
+
+document.getElementById('showAllKeyBtn').addEventListener('click', () => {
+  State.showAllKeys = !State.showAllKeys;
+  SoundFX.click();
+  saveState();
+  renderAll();
+  showToast(State.showAllKeys ? '👁 Đã mở toàn bộ 130 đáp án & giải thích chi tiết!' : '🔒 Đã ẩn đáp án các câu chưa làm.', State.showAllKeys ? 'ok' : 'info');
+});
+
+document.getElementById('timerToggleBtn').addEventListener('click', () => {
+  if (State.timerRunning) { clearInterval(timerHandle); State.timerRunning = false; }
+  else startTimer();
+  SoundFX.click();
+  renderChrome();
+});
+
+document.getElementById('soundBtn').addEventListener('click', () => {
+  State.soundEnabled = !State.soundEnabled;
+  if (State.soundEnabled) SoundFX.correct();
+  saveState();
+  renderChrome();
+});
+
+document.getElementById('fontDownBtn').addEventListener('click', () => {
+  State.fontScale = State.fontScale === 'lg' ? 'md' : 'sm';
+  SoundFX.click(); saveState(); renderChrome();
+});
+document.getElementById('fontUpBtn').addEventListener('click', () => {
+  State.fontScale = State.fontScale === 'sm' ? 'md' : 'lg';
+  SoundFX.click(); saveState(); renderChrome();
+});
+
+document.getElementById('paletteScopeBtn').addEventListener('click', () => {
+  State.paletteAll = !State.paletteAll;
+  SoundFX.click();
+  renderChrome();
+});
+
+document.getElementById('submitBtn').addEventListener('click', () => {
+  const answeredCount = Object.keys(State.answers).length;
+  openModal(
+    'Nộp bài thi Mã đề 139?',
+    `Bạn đã hoàn thành ${answeredCount}/${TOTAL_Q} câu. Sau khi nộp bài, hệ thống sẽ chấm điểm và mở khóa đáp án + giải thích chi tiết + soi dẫn chứng cho toàn bộ ${TOTAL_Q} câu hỏi.`,
+    finalizeExamSubmit
+  );
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  openModal(
+    'Làm lại đề thi từ đầu?',
+    'Tất cả đáp án đã chọn, cờ đánh dấu xem lại và đồng hồ 120 phút sẽ được đặt lại về ban đầu.',
+    () => {
+      State.answers = {};
+      State.flags = {};
+      State.submitted = false;
+      State.showAllKeys = false;
+      State.timerSec = DEFAULT_TIMER_SEC;
+      State.activeEvidence = null;
+      clearInterval(timerHandle);
+      State.timerRunning = false;
+      saveState();
+      SoundFX.click();
+      renderAll();
+      showToast('↺ Đã đặt lại đề thi!', 'info');
+    }
+  );
+});
+
+document.getElementById('modalCancel').addEventListener('click', () => {
+  const m = document.getElementById('confirmModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+});
+
+document.getElementById('prevPartBtn').addEventListener('click', () => {
+  const idx = PARTS.findIndex(x => x.id === State.partId);
+  if (idx > 0) switchPart(PARTS[idx - 1].id);
+});
+document.getElementById('nextPartBtn').addEventListener('click', () => {
+  const idx = PARTS.findIndex(x => x.id === State.partId);
+  if (idx < PARTS.length - 1) switchPart(PARTS[idx + 1].id);
+});
+
+// Horizontal scroll arrows & mouse-wheel support for Part Tabs
+const partTabsEl = document.getElementById('partTabs');
+document.getElementById('partScrollLeft').addEventListener('click', () => {
+  partTabsEl.scrollBy({ left: -240, behavior: 'smooth' });
+});
+document.getElementById('partScrollRight').addEventListener('click', () => {
+  partTabsEl.scrollBy({ left: 240, behavior: 'smooth' });
+});
+partTabsEl.addEventListener('wheel', e => {
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    e.preventDefault();
+    partTabsEl.scrollLeft += e.deltaY;
+  }
+}, { passive: false });
+
+// Resizer drag logic
+const resizer = document.getElementById('resizer');
+const paneLeft = document.getElementById('paneLeft');
+const splitBox = document.getElementById('splitContainer');
+let isDragging = false;
+resizer.addEventListener('mousedown', () => {
+  isDragging = true;
+  resizer.classList.add('dragging');
+  document.body.style.userSelect = 'none';
+});
+window.addEventListener('mousemove', e => {
+  if (!isDragging) return;
+  const rect = splitBox.getBoundingClientRect();
+  const pct = ((e.clientX - rect.left) / rect.width) * 100;
+  if (pct >= 28 && pct <= 68) paneLeft.style.width = pct + '%';
+});
+window.addEventListener('mouseup', () => {
+  if (!isDragging) return;
+  isDragging = false;
+  resizer.classList.remove('dragging');
+  document.body.style.userSelect = '';
+});
+
+/* =========================================================
+   9. ACCOUNT LOGIN, SWITCH & JSON BACKUP/RESTORE
+   ========================================================= */
+function renderAccountModal() {
+  const curBox = document.getElementById('currentUserBox');
+  const logoutBtn = document.getElementById('logoutBtn');
+  const totalAns = Object.keys(State.answers).length;
+  const totalRight = Object.values(State.answers).filter(x => x.isCorrect).length;
+
+  if (State.currentUser) {
+    curBox.innerHTML = `
+      <div>
+        <div class="font-extrabold text-[#0F3A7D]">Đang đăng nhập: ${State.currentUser.name}</div>
+        <div class="text-slate-600">Tiến độ tự động lưu: <b>${totalAns}/${TOTAL_Q} câu</b> (${totalRight} đúng)</div>
+      </div>
+      <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">Online</span>
+    `;
+    logoutBtn.classList.remove('hidden');
+  } else {
+    curBox.innerHTML = `
+      <div>
+        <div class="font-extrabold text-slate-700">Chế độ Khách (Guest)</div>
+        <div class="text-slate-500">Đăng nhập tên để lưu tiến độ riêng và dễ chuyển đổi giữa nhiều học sinh.</div>
+      </div>
+    `;
+    logoutBtn.classList.add('hidden');
+  }
+
+  const list = getAccountsList();
+  const sec = document.getElementById('savedUsersSection');
+  const ul = document.getElementById('savedUsersList');
+  if (list.length) {
+    sec.classList.remove('hidden');
+    ul.innerHTML = list.map(u => {
+      const isMe = State.currentUser && State.currentUser.id === u.id;
+      return `
+        <div class="flex items-center justify-between p-2 rounded-xl border ${isMe ? 'bg-blue-50 border-blue-300' : 'bg-slate-50 border-slate-200'} text-xs">
+          <div>
+            <div class="font-extrabold text-slate-800">${u.name} ${u.pin ? '🔒' : ''}</div>
+            <div class="text-[11px] text-slate-500">Đã làm: ${u.answered || 0}/${TOTAL_Q} • Đúng: ${u.correct || 0}</div>
+          </div>
+          ${isMe
+            ? '<span class="text-[11px] font-extrabold text-blue-700">Đang chọn</span>'
+            : `<button type="button" onclick="quickSelectAccount('${u.id}')" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 hover:border-[#1A56B0] font-bold text-[#0F3A7D]">Chuyển</button>`
+          }
+        </div>
+      `;
+    }).join('');
+  } else {
+    sec.classList.add('hidden');
+  }
+}
+
+function quickSelectAccount(userId) {
+  const list = getAccountsList();
+  const target = list.find(u => u.id === userId);
+  if (!target) return;
+  if (target.pin) {
+    document.getElementById('loginNameInput').value = target.name;
+    document.getElementById('loginPinInput').value = '';
+    document.getElementById('loginPinInput').focus();
+    showToast('🔒 Nhập mã PIN của ' + target.name + ' rồi bấm Đăng nhập!', 'info');
+    return;
+  }
+  try { localStorage.setItem(ACTIVE_USER_KEY, target.id); } catch (e) {}
+  loadStateForUser(target);
+  SoundFX.correct();
+  renderAll();
+  closeAccountModal();
+  showToast('👤 Đã chuyển sang tài khoản: ' + target.name, 'ok');
+}
+
+function openAccountModal() {
+  renderAccountModal();
+  const m = document.getElementById('accountModal');
+  m.classList.remove('hidden');
+  m.classList.add('flex');
+}
+function closeAccountModal() {
+  const m = document.getElementById('accountModal');
+  m.classList.add('hidden');
+  m.classList.remove('flex');
+}
+
+document.getElementById('accountBtn').addEventListener('click', () => { SoundFX.click(); openAccountModal(); });
+document.getElementById('closeAccountModal').addEventListener('click', closeAccountModal);
+document.getElementById('loginSubmitBtn').addEventListener('click', () => {
+  const name = document.getElementById('loginNameInput').value.trim();
+  const pin = document.getElementById('loginPinInput').value.trim();
+  if (!name) { showToast('Vui lòng nhập Họ tên hoặc Mã học sinh!', 'err'); return; }
+  const id = name.toLowerCase().replace(/[^a-z0-9À-ỹ]+/gi, '_');
+  const list = getAccountsList();
+  const existing = list.find(u => u.id === id);
+  if (existing) {
+    if (existing.pin && existing.pin !== pin) {
+      SoundFX.wrong();
+      showToast('❌ Sai mã PIN cho tài khoản "' + existing.name + '"!', 'err');
+      return;
+    }
+    try { localStorage.setItem(ACTIVE_USER_KEY, existing.id); } catch (e) {}
+    loadStateForUser(existing);
+    SoundFX.correct();
+    showToast('👋 Chào mừng quay lại, ' + existing.name + '!', 'ok');
+  } else {
+    const newUser = { id, name, pin, answered: Object.keys(State.answers).length, correct: Object.values(State.answers).filter(x => x.isCorrect).length };
+    list.unshift(newUser);
+    saveAccountsList(list);
+    try { localStorage.setItem(ACTIVE_USER_KEY, newUser.id); } catch (e) {}
+    State.currentUser = newUser;
+    saveState();
+    SoundFX.correct();
+    showToast('🎉 Đã tạo & lưu tiến độ cho ' + name + '!', 'ok');
+  }
+  document.getElementById('loginNameInput').value = '';
+  document.getElementById('loginPinInput').value = '';
+  renderAll();
+  closeAccountModal();
+});
+
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  try { localStorage.removeItem(ACTIVE_USER_KEY); } catch (e) {}
+  loadStateForUser(null);
+  SoundFX.click();
+  renderAll();
+  closeAccountModal();
+  showToast('Đã đăng xuất về chế độ Khách.', 'info');
+});
+
+document.getElementById('exportProgressBtn').addEventListener('click', () => {
+  const payload = {
+    exam: 'hsg_139_26_12_2026',
+    user: State.currentUser ? State.currentUser.name : 'Guest',
+    exportedAt: new Date().toISOString(),
+    answers: State.answers,
+    flags: State.flags,
+    submitted: State.submitted,
+    timerSec: State.timerSec
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `vstep_hsg_139_${(State.currentUser?.name || 'guest').replace(/\s+/g, '_')}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  SoundFX.correct();
+  showToast('⬇ Đã tải file sao lưu tiến độ (.json)!', 'ok');
+});
+
+document.getElementById('importProgressBtn').addEventListener('click', () => {
+  document.getElementById('importJsonInput').value = '';
+  document.getElementById('importJsonInput').click();
+});
+document.getElementById('importJsonInput').addEventListener('change', e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (data && typeof data.answers === 'object') {
+        State.answers = data.answers;
+        State.flags = data.flags || {};
+        State.submitted = !!data.submitted;
+        if (typeof data.timerSec === 'number') State.timerSec = data.timerSec;
+        saveState();
+        SoundFX.correct();
+        renderAll();
+        closeAccountModal();
+        showToast('⬆ Đã khôi phục tiến độ từ file .JSON!', 'ok');
+      } else {
+        throw new Error('Invalid');
+      }
+    } catch (err) {
+      SoundFX.wrong();
+      showToast('❌ File JSON không hợp lệ!', 'err');
+    }
+  };
+  reader.readAsText(file);
+});
+
+// Boot
+loadState();
+renderAll();
+</script>
+</body>
+</html>
